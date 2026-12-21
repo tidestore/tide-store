@@ -109,6 +109,8 @@
     productName: $('productName'),
     productCategory: $('productCategory'),
     productPrice: $('productPrice'),
+    productOldPrice: $('productOldPrice'),
+    productDiscountPreview: $('productDiscountPreview'),
     productDescription: $('productDescription'),
     productBadge: $('productBadge'),
     productStockQty: $('productStockQty'),
@@ -368,7 +370,12 @@
     const available = productIsAvailable(p);
     const stock = availableStock(p);
     const inCart = state.cart.some(i => String(i.product_id) === String(p.id));
-    const badge = p.badge ? `<div class="${badgeClass(p.badge)}">${esc(p.badge)}</div>` : '';
+    const oldPrice = toInt(p.old_price, 0);
+    const hasDiscount = oldPrice > 0 && oldPrice > toInt(p.price, 0);
+    const discountPct = hasDiscount ? Math.round((1 - toInt(p.price,0) / oldPrice) * 100) : 0;
+    const badge = hasDiscount
+      ? `<div class="badge badge-discount">-${discountPct}%</div>`
+      : (p.badge ? `<div class="${badgeClass(p.badge)}">${esc(p.badge)}</div>` : '');
     const img = p.image_url
       ? `<img src="${esc(p.image_url)}" alt="${esc(p.name)}" loading="lazy" />`
       : `<div class="product-placeholder">${esc(p.name)}</div>`;
@@ -394,7 +401,10 @@
           <h3 class="product-name">${esc(p.name)}</h3>
           <p class="product-desc">${esc(p.description || '')}</p>
           <div class="product-meta">
-            <div class="product-price">${toInt(p.price, 0).toLocaleString('ru-RU')} <span class="currency">${esc(state.settings.currency || '₽')}</span></div>
+            <div class="product-price">
+              ${hasDiscount ? `<span class="price-old">${oldPrice.toLocaleString('ru-RU')} ${esc(state.settings.currency || '₽')}</span>` : ''}
+              <span class="price-current">${toInt(p.price, 0).toLocaleString('ru-RU')} <span class="currency">${esc(state.settings.currency || '₽')}</span></span>
+            </div>
             ${stockText}
             <button class="${btnClass}" ${btnAttrs}>${esc(btnLabel)}</button>
           </div>
@@ -452,6 +462,8 @@
     const stockLine = !available
       ? `<p class="product-stock out">Нет в наличии</p>`
       : `<p class="product-stock">В наличии: ${stock}</p>`;
+    const oldPrice = toInt(p.old_price, 0);
+    const hasDiscount = oldPrice > 0 && oldPrice > toInt(p.price, 0);
 
     els.productModalContent.innerHTML = `
       <div class="detail">
@@ -460,7 +472,10 @@
           <div class="detail-category">${esc(p.category)}</div>
           <h2 class="detail-name">${esc(p.name)}</h2>
           <p class="detail-desc">${esc(p.description || 'Без описания')}</p>
-          <div class="detail-price">${money(p.price)}</div>
+          <div class="detail-price">
+            ${hasDiscount ? `<span class="price-old">${oldPrice.toLocaleString('ru-RU')} ${esc(state.settings.currency || '₽')}</span>` : ''}
+            <span class="price-current">${money(p.price)}</span>
+          </div>
           ${variantBlock}
           ${stockLine}
           <div class="detail-actions">
@@ -799,9 +814,18 @@
     try {
       let savedOrder = { ...orderPayload, id: uid(), created_at: new Date().toISOString() };
       if (sb) {
-        const { data, error } = await sb.from('orders').insert(orderPayload).select().single();
-        if (error) throw error;
-        savedOrder = data;
+        // Основной способ: безопасная RPC-функция (работает для всех покупателей)
+        const { data, error } = await sb.rpc('place_order', { p_payload: orderPayload });
+        if (error) {
+          console.warn('place_order RPC failed, fallback to insert', error);
+          // Fallback на прямую вставку (если RPC ещё не установлен)
+          const ins = await sb.from('orders').insert(orderPayload);
+          if (ins.error) throw ins.error;
+          // id/created_at остаются локальными (для текста заказа этого достаточно)
+        } else {
+          // RPC возвращает {id, created_at, status}
+          savedOrder = { ...orderPayload, ...(data || {}) };
+        }
       } else {
         // Local fallback (no supabase configured)
         const local = JSON.parse(localStorage.getItem('tide_local_orders') || '[]');
@@ -1173,6 +1197,7 @@
       els.productName.value = p.name || '';
       els.productCategory.value = p.category || CATEGORIES[0];
       els.productPrice.value = toInt(p.price, 0);
+      if (els.productOldPrice) els.productOldPrice.value = toInt(p.old_price, 0) || '';
       els.productDescription.value = p.description || '';
       els.productBadge.value = p.badge || '';
       els.productStockQty.value = toInt(p.stock_qty, 0);
@@ -1193,6 +1218,7 @@
       els.productName.value = '';
       els.productCategory.value = state.activeCategory || CATEGORIES[0];
       els.productPrice.value = 0;
+      if (els.productOldPrice) els.productOldPrice.value = '';
       els.productDescription.value = '';
       els.productBadge.value = '';
       els.productStockQty.value = 0;
@@ -1205,6 +1231,7 @@
     }
 
     renderVariantEditor();
+    updateDiscountPreview();
     show(els.editorModal);
     document.body.style.overflow = 'hidden';
   }
@@ -1226,6 +1253,20 @@
       els.productImagePreview.src = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><rect width="100%" height="100%" fill="#f0f0f0"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#aaa" font-family="Arial" font-size="14">Нет фото</text></svg>');
       els.productImagePreview.classList.add('empty');
       els.productImagePreview.style.display = '';
+    }
+  }
+
+  function updateDiscountPreview() {
+    if (!els.productDiscountPreview) return;
+    const price = toInt(els.productPrice.value, 0);
+    const oldPrice = toInt(els.productOldPrice ? els.productOldPrice.value : 0, 0);
+    if (oldPrice > 0 && price > 0 && oldPrice > price) {
+      const pct = Math.round((1 - price / oldPrice) * 100);
+      els.productDiscountPreview.value = '-' + pct + '% (' + (oldPrice - price).toLocaleString('ru-RU') + ' ₽)';
+    } else if (oldPrice > 0 && oldPrice <= price) {
+      els.productDiscountPreview.value = 'Старая цена должна быть больше новой';
+    } else {
+      els.productDiscountPreview.value = '—';
     }
   }
 
@@ -1311,6 +1352,7 @@
     const name = els.productName.value.trim();
     const category = els.productCategory.value;
     const price = toInt(els.productPrice.value, 0);
+    const oldPrice = Math.max(0, toInt(els.productOldPrice ? els.productOldPrice.value : 0, 0));
     const description = els.productDescription.value.trim();
     const badge = (els.productBadge.value || '').trim() || null;
     const stockQty = toInt(els.productStockQty.value, 0);
@@ -1349,6 +1391,7 @@
         name,
         category,
         price,
+        old_price: oldPrice,
         description,
         badge,
         stock_qty: stockQty,
@@ -1571,6 +1614,8 @@
       const url = els.productImageUrl.value.trim();
       if (url) setImagePreview(url);
     });
+    if (els.productPrice) els.productPrice.addEventListener('input', updateDiscountPreview);
+    if (els.productOldPrice) els.productOldPrice.addEventListener('input', updateDiscountPreview);
   }
   // ---------- Bootstrap ----------
   async function init() {
