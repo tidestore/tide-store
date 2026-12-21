@@ -1,0 +1,322 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>tide store</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <!-- Age gate -->
+  <div id="ageGate" class="age-gate hidden">
+    <div class="age-card">
+      <div class="age-badge">18+</div>
+      <h2>Подтвердите возраст</h2>
+      <p>В магазине представлены товары для взрослых. Вам есть 18 лет?</p>
+      <div class="age-actions">
+        <button id="ageYes" class="btn btn-primary btn-full">Да, мне есть 18</button>
+        <button id="ageNo" class="btn btn-ghost btn-full">Нет</button>
+      </div>
+      <p class="age-note">Нажимая «Да», вы подтверждаете, что вам исполнилось 18 лет.</p>
+    </div>
+  </div>
+
+  <div id="app" class="app">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-mark">tide</div>
+        <div class="brand-sub">
+          <span class="brand-name">tide store</span>
+          <span class="brand-city">Екатеринбург</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="adminBtn" class="icon-btn hidden" title="Админка" aria-label="Админка">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/>
+            <path d="M9 12l2 2 4-5"/>
+          </svg>
+        </button>
+        <button id="cartBtn" class="cart-btn" aria-label="Корзина">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M6 8V6a6 6 0 1 1 12 0v2"/>
+            <path d="M3 8h18l-1 13H4L3 8z"/>
+          </svg>
+          <span id="cartCount" class="cart-count">0</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="main">
+      <!-- Catalog view -->
+      <section id="catalogView" class="view">
+        <div class="hero">
+          <p class="hero-kicker">Каталог</p>
+          <h1>Выбери своё</h1>
+          <p class="hero-note" id="heroNote">Доставка по Екатеринбургу · от 1000 ₽ бесплатно</p>
+        </div>
+
+        <div class="tabs-wrap">
+          <div id="categoryTabs" class="tabs">
+            <!-- tabs injected -->
+          </div>
+        </div>
+
+        <div id="catalogStatus" class="status muted">Загружаем товары...</div>
+        <div id="productsGrid" class="products-grid">
+          <!-- cards injected -->
+        </div>
+      </section>
+
+      <!-- Product detail modal -->
+      <div id="productModal" class="modal hidden" aria-hidden="true">
+        <div class="modal-backdrop" id="productModalBackdrop"></div>
+        <div class="modal-sheet">
+          <div class="modal-handle"></div>
+          <button class="modal-close" id="productModalClose" aria-label="Закрыть">×</button>
+          <div id="productModalContent"></div>
+        </div>
+      </div>
+
+      <!-- Cart view -->
+      <section id="cartView" class="view hidden">
+        <div class="view-header">
+          <button class="back-link" id="backToCatalogFromCart">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 18l-6-6 6-6"/></svg>
+            Каталог
+          </button>
+          <h2>Корзина</h2>
+        </div>
+        <div id="cartItems" class="cart-items"></div>
+        <div id="cartSummary" class="cart-summary"></div>
+      </section>
+
+      <!-- Checkout view -->
+      <section id="checkoutView" class="view hidden">
+        <div class="view-header">
+          <button class="back-link" id="backToCartFromCheckout">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 18l-6-6 6-6"/></svg>
+            Корзина
+          </button>
+          <h2>Оформление</h2>
+        </div>
+        <form id="checkoutForm" class="form">
+          <label class="field">
+            <span>Имя</span>
+            <input type="text" id="orderName" placeholder="Как к вам обращаться" required />
+          </label>
+          <label class="field">
+            <span>Телефон</span>
+            <input type="tel" id="orderPhone" placeholder="+7 ..." required />
+          </label>
+          <label class="field">
+            <span>Способ получения</span>
+            <div class="segmented">
+              <label class="segmented-option">
+                <input type="radio" name="deliveryType" value="delivery" checked />
+                <span>Доставка</span>
+              </label>
+              <label class="segmented-option">
+                <input type="radio" name="deliveryType" value="pickup" />
+                <span>Самовывоз</span>
+              </label>
+            </div>
+          </label>
+          <label class="field" id="addressField">
+            <span>Адрес в Екатеринбурге</span>
+            <input type="text" id="orderAddress" placeholder="Улица, дом, подъезд" />
+          </label>
+          <label class="field">
+            <span>Комментарий к заказу</span>
+            <textarea id="orderComment" rows="3" placeholder="Например: позвоните за 10 минут"></textarea>
+          </label>
+
+          <div id="checkoutTotals" class="checkout-totals"></div>
+
+          <p class="form-note">После оформления заказ сохранится в системе, а вам откроется чат с продавцом с готовым текстом заказа.</p>
+          <button type="submit" class="btn btn-primary btn-full" id="submitOrderBtn">Оформить заказ</button>
+        </form>
+      </section>
+
+      <!-- Success view -->
+      <section id="successView" class="view hidden">
+        <div class="success-card">
+          <div class="success-icon">✓</div>
+          <h2>Заказ оформлен</h2>
+          <p>Заказ №<span id="successOrderId"></span> сохранён. Откройте чат с продавцом и отправьте готовое сообщение.</p>
+          <div class="success-actions">
+            <a id="successTgLink" class="btn btn-primary btn-full" href="#" target="_blank" rel="noopener">Открыть чат с продавцом</a>
+            <button id="successCopyBtn" class="btn btn-ghost btn-full">Скопировать текст заказа</button>
+            <button id="successBackBtn" class="btn btn-ghost btn-full">Вернуться в каталог</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Admin view -->
+      <section id="adminView" class="view hidden">
+        <div class="view-header admin-header">
+          <div>
+            <button class="back-link" id="backToCatalogFromAdmin">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 18l-6-6 6-6"/></svg>
+              Каталог
+            </button>
+            <h2>Админка</h2>
+          </div>
+          <button class="btn btn-primary btn-small" id="addProductBtn">+ Товар</button>
+        </div>
+
+        <div class="admin-tabs">
+          <button class="admin-tab active" data-admin-tab="orders">Заказы</button>
+          <button class="admin-tab" data-admin-tab="products">Товары</button>
+          <button class="admin-tab" data-admin-tab="settings">Настройки</button>
+        </div>
+
+        <div id="adminOrdersTab" class="admin-panel">
+          <div class="panel-top">
+            <p class="muted" id="ordersStatus">Загрузка заказов...</p>
+            <button class="btn btn-ghost btn-small" id="refreshOrdersBtn">Обновить</button>
+          </div>
+          <div id="ordersList" class="orders-list"></div>
+        </div>
+
+        <div id="adminProductsTab" class="admin-panel hidden">
+          <div class="panel-top">
+            <p class="muted" id="adminProductsStatus">Загрузка товаров...</p>
+            <button class="btn btn-ghost btn-small" id="refreshProductsBtn">Обновить</button>
+          </div>
+          <div id="adminProductsList" class="admin-products-list"></div>
+        </div>
+
+        <div id="adminSettingsTab" class="admin-panel hidden">
+          <form id="settingsForm" class="form card-form">
+            <h3>Настройки магазина</h3>
+            <label class="field">
+              <span>Стоимость доставки (₽)</span>
+              <input type="number" id="settingDeliveryFee" min="0" step="1" />
+            </label>
+            <label class="field">
+              <span>Бесплатная доставка от (₽, 0 = выключено)</span>
+              <input type="number" id="settingFreeFrom" min="0" step="1" />
+            </label>
+            <label class="field">
+              <span>Сервисный сбор (₽)</span>
+              <input type="number" id="settingServiceFee" min="0" step="1" />
+            </label>
+            <label class="field">
+              <span>Telegram для заказов (username без @)</span>
+              <input type="text" id="settingOrderUsername" />
+            </label>
+            <button type="submit" class="btn btn-primary">Сохранить настройки</button>
+            <p id="settingsSaveStatus" class="muted"></p>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Product editor modal -->
+  <div id="editorModal" class="modal hidden" aria-hidden="true">
+    <div class="modal-backdrop" id="editorModalBackdrop"></div>
+    <div class="modal-sheet modal-sheet-wide">
+      <div class="modal-handle"></div>
+      <button class="modal-close" id="editorModalClose" aria-label="Закрыть">×</button>
+      <div class="editor">
+        <h3 id="editorTitle">Товар</h3>
+        <form id="productForm" class="form">
+          <input type="hidden" id="productId" />
+          <label class="field">
+            <span>Название</span>
+            <input type="text" id="productName" required />
+          </label>
+          <div class="field-row">
+            <label class="field">
+              <span>Категория</span>
+              <select id="productCategory">
+                <option value="Одноразки">Одноразки</option>
+                <option value="Жидкости">Жидкости</option>
+                <option value="POD-системы">POD-системы</option>
+                <option value="Жевательный табак">Жевательный табак</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Цена (₽)</span>
+              <input type="number" id="productPrice" min="0" step="1" required />
+            </label>
+          </div>
+          <label class="field">
+            <span>Описание</span>
+            <textarea id="productDescription" rows="2" placeholder="Короткое описание"></textarea>
+          </label>
+          <div class="field-row">
+            <label class="field">
+              <span>Бейдж</span>
+              <select id="productBadge">
+                <option value="">Нет</option>
+                <option value="NEW">NEW</option>
+                <option value="HIT">HIT</option>
+                <option value="SALE">SALE</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Количество (общее)</span>
+              <input type="number" id="productStockQty" min="0" step="1" value="0" />
+            </label>
+          </div>
+          <div class="field-row">
+            <label class="field checkbox-field">
+              <input type="checkbox" id="productInStock" checked />
+              <span>В наличии</span>
+            </label>
+            <label class="field checkbox-field">
+              <input type="checkbox" id="productActive" checked />
+              <span>Показывать в каталоге</span>
+            </label>
+          </div>
+
+          <div class="field">
+            <span>Фото товара</span>
+            <div class="image-upload">
+              <img id="productImagePreview" class="image-preview" src="" alt="Предпросмотр" />
+              <div class="image-upload-controls">
+                <input type="file" id="productImageFile" accept="image/*" />
+                <input type="text" id="productImageUrl" placeholder="или вставьте ссылку на фото" />
+                <p class="muted small">Можно загрузить файл или вставить ссылку.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="variants-editor">
+            <div class="variants-editor-head">
+              <div>
+                <span class="field-label">Вкусы / варианты</span>
+                <p class="muted small">Для жидкостей и табака. Если вариантов нет — оставьте пустым.</p>
+              </div>
+              <button type="button" class="btn btn-ghost btn-small" id="addVariantBtn">+ Вкус</button>
+            </div>
+            <div id="variantsList" class="variants-list"></div>
+          </div>
+
+          <div class="editor-actions">
+            <button type="button" class="btn btn-danger hidden" id="deleteProductBtn">Удалить</button>
+            <div class="editor-actions-right">
+              <button type="button" class="btn btn-ghost" id="cancelEditBtn">Отмена</button>
+              <button type="submit" class="btn btn-primary" id="saveProductBtn">Сохранить</button>
+            </div>
+          </div>
+          <p id="editorStatus" class="muted"></p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="./config.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
