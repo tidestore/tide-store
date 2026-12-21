@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
@@ -180,8 +180,14 @@
         </div>
 
         <div id="adminOrdersTab" class="admin-panel">
-          <div class="panel-top">
-            <p class="muted" id="ordersStatus">Загрузка заказов...</p>
+          <div class="panel-top orders-top">
+            <div class="orders-top-left">
+              <div class="orders-subtabs">
+                <button class="admin-subtab active" id="ordersTabActive" data-orders-view="active">Активные</button>
+                <button class="admin-subtab" id="ordersTabArchived" data-orders-view="archived">Архив</button>
+              </div>
+              <p class="muted" id="ordersStatus">Загрузка заказов...</p>
+            </div>
             <button class="btn btn-ghost btn-small" id="refreshOrdersBtn">Обновить</button>
           </div>
           <div id="ordersList" class="orders-list"></div>
@@ -333,3 +339,4 @@
   <script src="./app.js"></script>
 </body>
 </html>
+

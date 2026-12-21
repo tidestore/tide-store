@@ -1,4 +1,4 @@
-﻿/* ==========================================
+/* ==========================================
    tide store — app.js
    ========================================== */
 (() => {
@@ -24,6 +24,7 @@
     isAdmin: false,
     adminVerified: false,
     adminTab: 'orders',
+    ordersArchived: false,
     editingProductId: null,
     editingVariants: [],
     orders: [],
@@ -91,6 +92,8 @@
     ordersStatus: $('ordersStatus'),
     ordersList: $('ordersList'),
     refreshOrdersBtn: $('refreshOrdersBtn'),
+    ordersTabActive: $('ordersTabActive'),
+    ordersTabArchived: $('ordersTabArchived'),
     adminProductsStatus: $('adminProductsStatus'),
     adminProductsList: $('adminProductsList'),
     refreshProductsBtn: $('refreshProductsBtn'),
@@ -1009,42 +1012,52 @@
     els.ordersList.innerHTML = '';
     if (!sb) {
       const local = JSON.parse(localStorage.getItem('tide_local_orders') || '[]');
-      state.orders = local;
+      state.orders = local.filter(o => !!o.archived === !!state.ordersArchived);
       renderOrders();
       return;
     }
     try {
-      const orders = await adminRpc('admin_list_orders');
+      let orders;
+      try {
+        orders = await adminRpc('admin_list_orders', { p_archived: !!state.ordersArchived });
+      } catch (e) {
+        // fallback for old RPC signature
+        orders = await adminRpc('admin_list_orders');
+        orders = (Array.isArray(orders) ? orders : []).filter(o => !!o.archived === !!state.ordersArchived);
+      }
       state.orders = Array.isArray(orders) ? orders : [];
       renderOrders();
     } catch (e) {
       console.error(e);
-      setStatus(els.ordersStatus, 'Не удалось загрузить заказы. Убедитесь, что вы открыли Mini App из Telegram и настроили SQL/функцию admin_check.');
+      setStatus(els.ordersStatus, 'Не удалось загрузить заказы. Выполните в Supabase SQL файл supabase-orders-archive.sql (архив + списание остатков).');
     }
   }
 
   function renderOrders() {
     const list = state.orders || [];
     if (list.length === 0) {
-      setStatus(els.ordersStatus, 'Заказов пока нет.');
+      setStatus(els.ordersStatus, state.ordersArchived ? 'В архиве пока пусто.' : 'Активных заказов нет.');
       els.ordersList.innerHTML = '';
       return;
     }
-    setStatus(els.ordersStatus, `Заказов: ${list.length}`);
+    setStatus(els.ordersStatus, (state.ordersArchived ? 'Архив' : 'Активные') + ': ' + list.length);
     els.ordersList.innerHTML = list.map(o => orderCardHTML(o)).join('');
     els.ordersList.querySelectorAll('[data-order-status]').forEach(sel => {
       sel.addEventListener('change', async () => {
         const id = sel.getAttribute('data-order-status');
         const status = sel.value;
+        sel.disabled = true;
         try {
           await adminRpc('admin_update_order_status', { p_order_id: id, p_status: status });
-          toast('Статус обновлён');
-          const o = state.orders.find(x => String(x.id) === String(id));
-          if (o) o.status = status;
-          renderOrders();
+          toast(status === 'done' ? 'Статус обновлён, остатки пересчитаны' : 'Статус обновлён');
+          await loadOrders();
+          if (state.adminTab === 'products') await loadAdminProducts();
+          await loadCatalog();
         } catch (e) {
           console.error(e);
-          toast('Не удалось обновить статус', true);
+          toast('Не удалось обновить статус: ' + ((e && e.message) || 'ошибка'), true);
+          sel.disabled = false;
+          await loadOrders();
         }
       });
     });
@@ -1064,6 +1077,23 @@
         if (!username) { toast('У клиента нет username', true); return; }
         const url = `https://t.me/${encodeURIComponent(username)}`;
         openLink(url);
+      });
+    });
+
+    els.ordersList.querySelectorAll('[data-order-archive]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const id = btn.getAttribute('data-order-archive');
+        const archived = btn.getAttribute('data-archived') === '1';
+        btn.disabled = true;
+        try {
+          await adminRpc('admin_set_order_archived', { p_order_id: id, p_archived: archived });
+          toast(archived ? 'Заказ перенесён в архив' : 'Заказ возвращён из архива');
+          await loadOrders();
+        } catch (e) {
+          console.error(e);
+          toast('Не удалось изменить архив: ' + ((e && e.message) || 'Выполните SQL supabase-orders-archive.sql'), true);
+          btn.disabled = false;
+        }
       });
     });
   }
@@ -1113,11 +1143,13 @@
             </select>
             <button class="btn btn-ghost btn-small" data-order-copy="${esc(o.id)}">Скопировать</button>
             <button class="btn btn-ghost btn-small" data-order-open-chat="${esc(customerUsername)}" ${!customerUsername ? 'disabled' : ''}>Написать клиенту</button>
+            <button class="btn btn-ghost btn-small" data-order-archive="${esc(o.id)}" data-archived="${state.ordersArchived ? '0' : '1'}">${state.ordersArchived ? 'Вернуть из архива' : 'В архив'}</button>
           </div>
         </div>
       </article>
     `;
   }
+
   // ---------- Admin: Products ----------
   async function loadAdminProducts() {
     setStatus(els.adminProductsStatus, 'Загрузка товаров...');
@@ -1498,6 +1530,9 @@
     els.adminProductsTab.classList.toggle('hidden', state.adminTab !== 'products');
     els.adminSettingsTab.classList.toggle('hidden', state.adminTab !== 'settings');
 
+    if (els.ordersTabActive) els.ordersTabActive.classList.toggle('active', !state.ordersArchived);
+    if (els.ordersTabArchived) els.ordersTabArchived.classList.toggle('active', !!state.ordersArchived);
+
     if (state.adminTab === 'orders') loadOrders();
     if (state.adminTab === 'products') loadAdminProducts();
     if (state.adminTab === 'settings') fillSettingsForm();
@@ -1591,6 +1626,13 @@
     document.querySelectorAll('[data-admin-tab]').forEach(btn => {
       btn.addEventListener('click', () => {
         state.adminTab = btn.getAttribute('data-admin-tab');
+        renderAdmin();
+      });
+    });
+
+    document.querySelectorAll('[data-orders-view]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.ordersArchived = btn.getAttribute('data-orders-view') === 'archived';
         renderAdmin();
       });
     });
