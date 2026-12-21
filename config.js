@@ -17,7 +17,7 @@ window.APP_CONFIG = {
   // Project URL:
   SUPABASE_URL: 'https://huagwhcqhuqqszalvgdn.supabase.co',
   // Publishable / anon key (НЕ secret key!):
-  SUPABASE_ANON_KEY: 'ВСТАВЬТЕ_СЮДА_PUBLISHABLE_ANON_KEY',
+  SUPABASE_ANON_KEY: 'sb_publishable_lw4-LNiTqxthScBXymBO2w_XSQ6fVkX',
 
   // Настройки по умолчанию (потом можно менять в админке)
   DEFAULT_DELIVERY_FEE: 250,   // ₽ за доставку
