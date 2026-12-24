@@ -472,13 +472,13 @@ a {
 
 .product-badges {
   position: absolute;
-  top: 12px;
-  left: 12px;
+  top: 10px;
+  left: 10px;
   z-index: 3;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 6px;
+  gap: 4px;
   pointer-events: none;
 }
 
@@ -507,11 +507,11 @@ a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 7px 12px;
+  padding: 4px 8px;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 800;
-  letter-spacing: 0.6px;
+  letter-spacing: 0.4px;
   line-height: 1;
   text-transform: uppercase;
   white-space: nowrap;
@@ -520,7 +520,7 @@ a {
   background-image: var(--grad-neutral);
   background-size: 260% 260%;
   animation: badgeFlow 5.5s ease-in-out infinite;
-  box-shadow: 0 6px 14px rgba(0,0,0,0.14);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.14);
   backdrop-filter: blur(4px);
 }
 
@@ -2426,13 +2426,13 @@ a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 42px;
-  padding: 0 15px;
+  min-height: 40px;
+  padding: 0 14px;
   border-radius: 12px;
   border: 1px solid var(--line-strong);
   background: var(--surface);
   color: var(--ink-muted);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.5px;
   transition: all var(--transition);
@@ -2482,9 +2482,9 @@ a {
 }
 [data-theme="dark"] .sale-hint.qualifies { color: #b7db7d; }
 .admin-product-meta .admin-badge {
-  padding: 4px 9px;
-  font-size: 10px;
-  letter-spacing: 0.4px;
+  padding: 3px 7px;
+  font-size: 9px;
+  letter-spacing: 0.3px;
   box-shadow: none;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
