@@ -258,6 +258,47 @@
       adminQuickOnWay: 'Курьер выехал, ожидайте доставку.',
       adminQuickClarify: 'Уточните, пожалуйста, детали.',
       adminQuickThanks: 'Спасибо за заказ!',
+      // Overview / dashboard
+      overviewTab: 'Сводка',
+      periodToday: 'Сегодня',
+      period7d: '7 дней',
+      period30d: '30 дней',
+      periodAll: 'Всё время',
+      loadingDashboard: 'Загружаем сводку...',
+      dashUpdated: 'Обновлено: {time}',
+      dashLoadError: 'Не удалось загрузить сводку',
+      dashPeriodNow: 'за {label}',
+      dashAllTime: 'за всё время',
+      dashRevenue: 'Выручка',
+      dashOrders: 'Заказов',
+      dashAvgCheck: 'Средний чек',
+      dashCanceled: 'Отменено',
+      dashWithoutCanceled: 'без отменённых',
+      dashByPaid: 'учтено заказов: {n}',
+      dashCanceledSum: 'на {sum}',
+      dashRevenueChart: 'Выручка за 14 дней',
+      dashChartHint: 'Без отменённых заказов',
+      dashTopProducts: 'Топ товаров',
+      dashTopEmpty: 'За этот период продаж нет.',
+      dashUnits: '{n} шт.',
+      dashStatusTitle: 'Статусы заказов',
+      dashDeliveryTitle: 'Способ получения',
+      dashNoData: 'За выбранный период заказов нет.',
+      // Sharing / deep links
+      shareGroupLabel: 'Поделиться',
+      shareProduct: 'Поделиться товаром',
+      shareShop: 'Поделиться магазином',
+      shareShopHint: 'Отправит ссылку на каталог в выбранный чат Telegram.',
+      shareProductText: '{name} — {price}',
+      shareProductOld: 'вместо {old}, −{pct}%',
+      shareShopText: '{shop} — вейп-шоп в Екатеринбурге. Каталог, наличие и заказ в Telegram Mini App.',
+      linkCopied: 'Ссылка скопирована',
+      productNotFound: 'Товар не найден или скрыт из каталога.',
+      // Bot settings
+      reviewsUrlLabel: 'Ссылка на ТГК с отзывами',
+      reviewsUrlPh: 'https://t.me/...',
+      reviewsUrlHint: 'Кнопка «Отзывы» в ответе бота на /start. Если пусто — используется канал по умолчанию.',
+      reviewsUrlInvalid: 'Ссылка должна начинаться с https://',
     },
     en: {
       city: 'Yekaterinburg',
@@ -499,6 +540,47 @@
       adminQuickOnWay: 'The courier is on the way.',
       adminQuickClarify: 'Could you please clarify the details?',
       adminQuickThanks: 'Thank you for your order!',
+      // Overview / dashboard
+      overviewTab: 'Overview',
+      periodToday: 'Today',
+      period7d: '7 days',
+      period30d: '30 days',
+      periodAll: 'All time',
+      loadingDashboard: 'Loading overview...',
+      dashUpdated: 'Updated: {time}',
+      dashLoadError: 'Could not load overview',
+      dashPeriodNow: 'for {label}',
+      dashAllTime: 'all time',
+      dashRevenue: 'Revenue',
+      dashOrders: 'Orders',
+      dashAvgCheck: 'Average order',
+      dashCanceled: 'Canceled',
+      dashWithoutCanceled: 'canceled excluded',
+      dashByPaid: 'orders counted: {n}',
+      dashCanceledSum: '{sum} lost',
+      dashRevenueChart: 'Revenue, last 14 days',
+      dashChartHint: 'Canceled orders excluded',
+      dashTopProducts: 'Top products',
+      dashTopEmpty: 'No sales in this period.',
+      dashUnits: '{n} pcs',
+      dashStatusTitle: 'Order statuses',
+      dashDeliveryTitle: 'Fulfillment',
+      dashNoData: 'No orders in the selected period.',
+      // Sharing / deep links
+      shareGroupLabel: 'Share',
+      shareProduct: 'Share product',
+      shareShop: 'Share the shop',
+      shareShopHint: 'Sends the catalog link to a Telegram chat you pick.',
+      shareProductText: '{name} — {price}',
+      shareProductOld: 'instead of {old}, −{pct}%',
+      shareShopText: '{shop} — vape shop in Yekaterinburg. Catalog, stock and ordering in the Telegram Mini App.',
+      linkCopied: 'Link copied',
+      productNotFound: 'Product not found or hidden from the catalog.',
+      // Bot settings
+      reviewsUrlLabel: 'Reviews Telegram channel URL',
+      reviewsUrlPh: 'https://t.me/...',
+      reviewsUrlHint: 'The “Reviews” button in the bot reply to /start. Leave empty to use the default channel.',
+      reviewsUrlInvalid: 'The link must start with https://',
     }
   };
 
@@ -520,6 +602,7 @@
       order_username: (CFG.ORDER_USERNAME || 'snaketether').replace(/^@/, ''),
       working_hours: '',
       delivery_eta: '',
+      reviews_url: '',
     },
     activeCategory: CATEGORIES[0],
     searchQuery: '',
@@ -531,8 +614,12 @@
     theme: loadTheme(),
     isAdmin: false,
     adminVerified: false,
-    adminTab: 'orders',
+    adminTab: 'overview',
     ordersArchived: false,
+    dashboardPeriod: '7d',
+    dashboardOrders: [],
+    dashboardLoadedAt: '',
+    dashboardLoading: false,
     editingProductId: null,
     editingVariants: [],
     orders: [],
@@ -602,6 +689,7 @@
     settingsModal: $('settingsModal'),
     settingsModalBackdrop: $('settingsModalBackdrop'),
     settingsModalClose: $('settingsModalClose'),
+    shareShopBtn: $('shareShopBtn'),
     heroNote: $('heroNote'),
     brandCity: $('brandCity'),
     storeInfo: $('storeInfo'),
@@ -641,6 +729,10 @@
     adminChatSendBtn: $('adminChatSendBtn'),
     backToCatalogFromAdmin: $('backToCatalogFromAdmin'),
     addProductBtn: $('addProductBtn'),
+    adminOverviewTab: $('adminOverviewTab'),
+    dashboardStatus: $('dashboardStatus'),
+    dashboardContent: $('dashboardContent'),
+    refreshDashboardBtn: $('refreshDashboardBtn'),
     adminOrdersTab: $('adminOrdersTab'),
     adminProductsTab: $('adminProductsTab'),
     adminSettingsTab: $('adminSettingsTab'),
@@ -659,6 +751,7 @@
     settingOrderUsername: $('settingOrderUsername'),
     settingWorkingHours: $('settingWorkingHours'),
     settingDeliveryEta: $('settingDeliveryEta'),
+    settingReviewsUrl: $('settingReviewsUrl'),
     settingsSaveStatus: $('settingsSaveStatus'),
     editorModal: $('editorModal'),
     editorModalBackdrop: $('editorModalBackdrop'),
@@ -818,6 +911,7 @@
     if (!els.cartView.classList.contains('hidden')) renderCart();
     if (!els.checkoutView.classList.contains('hidden')) { renderCheckoutTotals(); syncAddressVisibility(); }
     if (!els.adminView.classList.contains('hidden')) {
+      if (state.adminTab === 'overview') renderDashboard();
       renderAdminProducts();
       renderOrders();
       renderAdminChatThreads();
@@ -922,6 +1016,26 @@
   function isOwnerById() {
     const user = getTgUser();
     return !!(user && Number(user.id) === Number(CFG.ADMIN_TG_ID));
+  }
+  function isAgeConfirmed() {
+    try { return localStorage.getItem(STORAGE_AGE_KEY) === '1'; } catch (_) { return false; }
+  }
+  function getSharedProductId() {
+    try { return String(new URLSearchParams(location.search).get('product') || '').trim(); } catch (_) { return ''; }
+  }
+  let deepLinkProductId = getSharedProductId();
+  let deepLinkHandled = false;
+  function handleDeepLinkProduct() {
+    if (deepLinkHandled || !deepLinkProductId) return false;
+    if (!isAgeConfirmed() || !state.productsLoaded) return false;
+    deepLinkHandled = true;
+    const p = productById(deepLinkProductId);
+    if (p && p.is_active) {
+      openProductModal(p.id);
+      return true;
+    }
+    toast(t('productNotFound'), true);
+    return false;
   }
 
   function loadCart() {
@@ -1139,6 +1253,7 @@
     els.ageYes.addEventListener('click', () => {
       localStorage.setItem(STORAGE_AGE_KEY, '1');
       hide(els.ageGate);
+      handleDeepLinkProduct();
     });
     els.ageNo.addEventListener('click', () => {
       renderAgeGateBlocked();
@@ -1162,7 +1277,7 @@
   function goCart() { renderCart(); showView('cartView'); }
   function goCheckout() { renderCheckout(); showView('checkoutView'); }
   function goSuccess() { showView('successView'); }
-  async function goAdmin() { showView('adminView'); await renderAdmin(); }
+  async function goAdmin() { state.adminTab = 'overview'; showView('adminView'); await renderAdmin(); }
 
   // ---------- Catalog ----------
   function discountPercent(p) {
@@ -1456,9 +1571,14 @@
         <div class="detail-info">
           <div class="detail-cat-row">
             <div class="detail-category">${esc(categoryLabel(p.category))}</div>
-            <button type="button" class="fav-btn fav-btn-inline ${isFav ? 'active' : ''}" data-modal-fav="${esc(p.id)}" aria-label="${esc(favLabel)}" title="${esc(favLabel)}">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
-            </button>
+            <div class="detail-head-actions">
+              <button type="button" class="fav-btn fav-btn-inline share-btn-inline" data-modal-share="${esc(p.id)}" aria-label="${esc(t('shareProduct'))}" title="${esc(t('shareProduct'))}">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+              </button>
+              <button type="button" class="fav-btn fav-btn-inline ${isFav ? 'active' : ''}" data-modal-fav="${esc(p.id)}" aria-label="${esc(favLabel)}" title="${esc(favLabel)}">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+              </button>
+            </div>
           </div>
           <h2 class="detail-name">${esc(p.name)}</h2>
           <p class="detail-desc">${esc(p.description || t('noDesc'))}</p>
@@ -1492,6 +1612,11 @@
 
     const modalFav = els.productModalContent.querySelector('[data-modal-fav]');
     if (modalFav) modalFav.addEventListener('click', () => toggleFavorite(modalFav.getAttribute('data-modal-fav')));
+    const modalShare = els.productModalContent.querySelector('[data-modal-share]');
+    if (modalShare) modalShare.addEventListener('click', () => {
+      const prod = productById(modalShare.getAttribute('data-modal-share')) || modalProduct;
+      if (prod) shareProduct(prod);
+    });
 
     const minus = $('modalQtyMinus');
     const plus = $('modalQtyPlus');
@@ -1951,6 +2076,7 @@
         if (v.name) state.settings.name = v.name;
         if (v.working_hours !== undefined) state.settings.working_hours = String(v.working_hours || '');
         if (v.delivery_eta !== undefined) state.settings.delivery_eta = String(v.delivery_eta || '');
+        if (v.reviews_url !== undefined) state.settings.reviews_url = String(v.reviews_url || '').trim();
       }
       renderHeroNote();
       renderStoreInfo();
@@ -1967,6 +2093,7 @@
       state.productsLoaded = true;
       renderTabs();
       renderProducts();
+      handleDeepLinkProduct();
       return;
     }
     try {
@@ -1997,11 +2124,13 @@
       state.productsLoaded = true;
       renderTabs();
       renderProducts();
+      handleDeepLinkProduct();
     } catch (e) {
       console.error('loadCatalog error', e);
       state.productsLoaded = true;
       setStatus(els.catalogStatus, t('noProductsFound'));
       show(els.catalogStatus);
+      handleDeepLinkProduct();
     }
   }
 
@@ -2960,10 +3089,16 @@
     els.settingOrderUsername.value = (state.settings.order_username || '').replace(/^@/, '');
     if (els.settingWorkingHours) els.settingWorkingHours.value = state.settings.working_hours || '';
     if (els.settingDeliveryEta) els.settingDeliveryEta.value = state.settings.delivery_eta || '';
+    if (els.settingReviewsUrl) els.settingReviewsUrl.value = state.settings.reviews_url || '';
   }
 
   async function saveSettings(e) {
     e.preventDefault();
+    const reviewsRaw = (els.settingReviewsUrl ? els.settingReviewsUrl.value : '').trim().slice(0, 300);
+    if (reviewsRaw && !/^https?:\/\//i.test(reviewsRaw)) {
+      toast(t('reviewsUrlInvalid'), true);
+      return;
+    }
     const payload = {
       name: CFG.SHOP_NAME || 'tide store',
       city: CFG.CITY || '\u0415\u043a\u0430\u0442\u0435\u0440\u0438\u043d\u0431\u0443\u0440\u0433',
@@ -2974,6 +3109,7 @@
       order_username: (els.settingOrderUsername.value || '').trim().replace(/^@/, '') || 'snaketether',
       working_hours: (els.settingWorkingHours ? els.settingWorkingHours.value : '').trim().slice(0, 120),
       delivery_eta: (els.settingDeliveryEta ? els.settingDeliveryEta.value : '').trim().slice(0, 120),
+      reviews_url: reviewsRaw,
     };
 
     els.settingsSaveStatus.textContent = state.lang==='en' ? 'Saving...' : '\u0421\u043e\u0445\u0440\u0430\u043d\u044f\u0435\u043c...';
@@ -2993,12 +3129,283 @@
     }
   }
 
+  // ---------- Admin: Overview / dashboard ----------
+  function normalizeDashboardPeriod(v) {
+    return (v === 'today' || v === '30d' || v === 'all') ? v : '7d';
+  }
+  function periodI18nKey(v) {
+    const p = normalizeDashboardPeriod(v);
+    if (p === 'today') return 'periodToday';
+    if (p === '30d') return 'period30d';
+    if (p === 'all') return 'periodAll';
+    return 'period7d';
+  }
+  function syncDashboardPeriodButtons() {
+    const period = normalizeDashboardPeriod(state.dashboardPeriod);
+    document.querySelectorAll('[data-dash-period]').forEach(btn => {
+      const on = btn.getAttribute('data-dash-period') === period;
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  function parseOrderDate(value) {
+    if (!value) return null;
+    const d = new Date(value);
+    return isNaN(d.getTime()) ? null : d;
+  }
+  function localDayKey(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return y + '-' + m + '-' + day;
+  }
+  function normalizedOrderStatus(o) {
+    const s = String((o && o.status) || 'new').toLowerCase();
+    if (s === 'canceled' || s === 'done') return s;
+    return 'new';
+  }
+
+  function renderDashboard() {
+    if (!els.dashboardContent) return;
+    syncDashboardPeriodButtons();
+    const period = normalizeDashboardPeriod(state.dashboardPeriod);
+    const locale = state.lang === 'en' ? 'en-US' : 'ru-RU';
+    const allOrders = Array.isArray(state.dashboardOrders) ? state.dashboardOrders : [];
+    const now = new Date();
+    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    let start = null;
+    if (period === 'today') start = todayStart;
+    else if (period === '7d') start = new Date(todayStart.getFullYear(), todayStart.getMonth(), todayStart.getDate() - 6);
+    else if (period === '30d') start = new Date(todayStart.getFullYear(), todayStart.getMonth(), todayStart.getDate() - 29);
+
+    const inPeriod = allOrders.filter(o => {
+      const d = parseOrderDate(o && o.created_at);
+      return !!d && (!start || d >= start);
+    });
+    const valid = inPeriod.filter(o => normalizedOrderStatus(o) !== 'canceled');
+    const canceled = inPeriod.filter(o => normalizedOrderStatus(o) === 'canceled');
+    const revenue = valid.reduce((s, o) => s + toInt(o.total, 0), 0);
+    const avg = valid.length ? Math.round(revenue / valid.length) : 0;
+    const canceledSum = canceled.reduce((s, o) => s + toInt(o.total, 0), 0);
+    const periodLabel = t(periodI18nKey(period));
+    const periodSub = period === 'all' ? t('dashAllTime') : t('dashPeriodNow', { label: periodLabel });
+
+    // 14-day revenue chart (canceled orders excluded)
+    const dayBuckets = [];
+    const dayMap = new Map();
+    for (let i = 13; i >= 0; i--) {
+      const d = new Date(todayStart.getFullYear(), todayStart.getMonth(), todayStart.getDate() - i);
+      const key = localDayKey(d);
+      const bucket = { key, date: d, revenue: 0 };
+      dayBuckets.push(bucket);
+      dayMap.set(key, bucket);
+    }
+    valid.forEach(o => {
+      const d = parseOrderDate(o && o.created_at);
+      if (!d) return;
+      const bucket = dayMap.get(localDayKey(d));
+      if (bucket) bucket.revenue += toInt(o.total, 0);
+    });
+    const maxDay = Math.max(1, ...dayBuckets.map(b => b.revenue));
+    const chartHTML = dayBuckets.map(b => {
+      const h = b.revenue > 0 ? Math.max(5, Math.round((b.revenue / maxDay) * 100)) : 0;
+      const label = b.date.toLocaleDateString(locale, { day: 'numeric', month: 'long' });
+      return `<div class="dash-col" title="${esc(label)}: ${esc(money(b.revenue))}">` +
+        `<div class="dash-col-track"><div class="dash-col-bar${b.revenue === 0 ? ' zero' : ''}" style="height:${h}%"></div></div>` +
+        `<span class="dash-col-label">${b.date.getDate()}</span></div>`;
+    }).join('');
+
+    // Top products
+    const prodMap = new Map();
+    valid.forEach(o => {
+      (Array.isArray(o.items) ? o.items : []).forEach(it => {
+        const qty = Math.max(0, toInt(it && it.qty, 0));
+        if (qty <= 0) return;
+        const name = String((it && it.name) || (state.lang === 'en' ? 'Item' : 'Товар'));
+        const key = name.toLowerCase();
+        const row = prodMap.get(key) || { name, qty: 0, revenue: 0 };
+        row.qty += qty;
+        row.revenue += qty * Math.max(0, toInt(it.price, 0));
+        prodMap.set(key, row);
+      });
+    });
+    const top = Array.from(prodMap.values()).sort((a, b) => b.qty - a.qty || b.revenue - a.revenue).slice(0, 5);
+    const maxTopQty = top.length ? Math.max(1, ...top.map(x => x.qty)) : 1;
+    const topHTML = top.length
+      ? top.map((it, idx) => `
+          <div class="dash-top-row">
+            <span class="dash-top-rank">${idx + 1}</span>
+            <div class="dash-top-main">
+              <div class="dash-top-head">
+                <span class="dash-top-name">${esc(it.name)}</span>
+                <span class="dash-top-value">${esc(money(it.revenue))}</span>
+              </div>
+              <div class="dash-progress dash-tone-top"><span style="width:${Math.max(5, Math.round((it.qty / maxTopQty) * 100))}%"></span></div>
+              <span class="dash-top-qty">${esc(t('dashUnits', { n: it.qty }))}</span>
+            </div>
+          </div>`).join('')
+      : `<p class="dash-empty">${esc(t('dashTopEmpty'))}</p>`;
+
+    // Status breakdown
+    const statusCounts = { new: 0, done: 0, canceled: 0 };
+    inPeriod.forEach(o => { statusCounts[normalizedOrderStatus(o)]++; });
+    const statusTotal = Math.max(1, inPeriod.length);
+    const statusDefs = [
+      { label: t('statusNew'), cls: 'dash-tone-new', count: statusCounts.new },
+      { label: t('statusDone'), cls: 'dash-tone-done', count: statusCounts.done },
+      { label: t('statusCanceled'), cls: 'dash-tone-canceled', count: statusCounts.canceled },
+    ];
+    const statusHTML = statusDefs.map(s => {
+      const pct = inPeriod.length ? Math.round((s.count / statusTotal) * 100) : 0;
+      return `<div class="dash-breakdown-row">
+        <div class="dash-breakdown-head">
+          <span class="dash-dot ${s.cls}"></span>
+          <span class="dash-breakdown-label">${esc(s.label)}</span>
+          <span class="dash-breakdown-val">${s.count}</span>
+        </div>
+        <div class="dash-progress ${s.cls}"><span style="width:${s.count > 0 ? Math.max(4, pct) : 0}%"></span></div>
+      </div>`;
+    }).join('');
+
+    // Delivery / pickup breakdown (non-canceled)
+    let deliveryCount = 0;
+    let pickupCount = 0;
+    valid.forEach(o => { if (o.delivery_type === 'pickup') pickupCount++; else deliveryCount++; });
+    const deliveryTotal = Math.max(1, valid.length);
+    const deliveryDefs = [
+      { label: t('delivery'), cls: 'dash-tone-delivery', count: deliveryCount },
+      { label: t('pickup'), cls: 'dash-tone-pickup', count: pickupCount },
+    ];
+    const deliveryHTML = deliveryDefs.map(s => {
+      const pct = valid.length ? Math.round((s.count / deliveryTotal) * 100) : 0;
+      return `<div class="dash-breakdown-row">
+        <div class="dash-breakdown-head">
+          <span class="dash-dot ${s.cls}"></span>
+          <span class="dash-breakdown-label">${esc(s.label)}</span>
+          <span class="dash-breakdown-val">${s.count}</span>
+        </div>
+        <div class="dash-progress ${s.cls}"><span style="width:${s.count > 0 ? Math.max(4, pct) : 0}%"></span></div>
+      </div>`;
+    }).join('');
+
+    if (els.dashboardStatus) {
+      els.dashboardStatus.textContent = state.dashboardLoadedAt
+        ? t('dashUpdated', { time: formatTime(state.dashboardLoadedAt) })
+        : '';
+    }
+
+    els.dashboardContent.innerHTML = `
+      ${inPeriod.length === 0 ? `<div class="dash-empty-banner">${esc(t('dashNoData'))}</div>` : ''}
+      <div class="dash-cards">
+        <div class="dash-card dash-card-accent">
+          <span class="dash-card-label">${esc(t('dashRevenue'))}</span>
+          <strong class="dash-card-value">${esc(money(revenue))}</strong>
+          <span class="dash-card-sub">${esc(periodSub)}</span>
+        </div>
+        <div class="dash-card">
+          <span class="dash-card-label">${esc(t('dashOrders'))}</span>
+          <strong class="dash-card-value">${inPeriod.length}</strong>
+          <span class="dash-card-sub">${esc(t('dashWithoutCanceled'))}: ${valid.length}</span>
+        </div>
+        <div class="dash-card">
+          <span class="dash-card-label">${esc(t('dashAvgCheck'))}</span>
+          <strong class="dash-card-value">${esc(money(avg))}</strong>
+          <span class="dash-card-sub">${esc(t('dashByPaid', { n: valid.length }))}</span>
+        </div>
+        <div class="dash-card">
+          <span class="dash-card-label">${esc(t('dashCanceled'))}</span>
+          <strong class="dash-card-value">${canceled.length}</strong>
+          <span class="dash-card-sub">${esc(t('dashCanceledSum', { sum: money(canceledSum) }))}</span>
+        </div>
+      </div>
+
+      <div class="dash-panel dash-panel-chart">
+        <div class="dash-panel-head">
+          <h3>${esc(t('dashRevenueChart'))}</h3>
+          <span class="muted small">${esc(t('dashChartHint'))}</span>
+        </div>
+        <div class="dash-chart">${chartHTML}</div>
+      </div>
+
+      <div class="dash-grid">
+        <div class="dash-panel">
+          <div class="dash-panel-head"><h3>${esc(t('dashTopProducts'))}</h3></div>
+          <div class="dash-top-list">${topHTML}</div>
+        </div>
+        <div class="dash-side">
+          <div class="dash-panel">
+            <div class="dash-panel-head"><h3>${esc(t('dashStatusTitle'))}</h3></div>
+            ${statusHTML}
+          </div>
+          <div class="dash-panel">
+            <div class="dash-panel-head"><h3>${esc(t('dashDeliveryTitle'))}</h3></div>
+            ${deliveryHTML}
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  async function loadDashboard() {
+    if (!els.adminOverviewTab || els.adminOverviewTab.classList.contains('hidden')) return;
+    if (state.dashboardLoading) return;
+    state.dashboardLoading = true;
+    syncDashboardPeriodButtons();
+    if (els.dashboardStatus) els.dashboardStatus.textContent = t('loadingDashboard');
+    if (els.refreshDashboardBtn) els.refreshDashboardBtn.disabled = true;
+    try {
+      let all = [];
+      if (!sb) {
+        const local = JSON.parse(localStorage.getItem('tide_local_orders') || '[]');
+        all = Array.isArray(local) ? local : [];
+      } else {
+        const results = await Promise.allSettled([
+          adminRpc('admin_list_orders', { p_archived: false }),
+          adminRpc('admin_list_orders', { p_archived: true }),
+        ]);
+        let ok = 0;
+        results.forEach(r => {
+          if (r.status === 'fulfilled' && Array.isArray(r.value)) {
+            ok++;
+            all = all.concat(r.value);
+          } else if (r.status === 'rejected') {
+            console.warn('dashboard orders fetch warning', r.reason);
+          }
+        });
+        if (!ok) {
+          const rows = await adminRpc('admin_list_orders');
+          if (!Array.isArray(rows)) throw new Error('Unexpected orders response');
+          all = rows;
+        }
+      }
+      const map = new Map();
+      all.forEach(o => {
+        if (!o) return;
+        const key = (o.id !== undefined && o.id !== null) ? String(o.id) : uid();
+        map.set(key, o);
+      });
+      state.dashboardOrders = Array.from(map.values());
+      state.dashboardLoadedAt = new Date().toISOString();
+      state.dashboardLoading = false;
+      renderDashboard();
+    } catch (e) {
+      console.error('dashboard load error', e);
+      state.dashboardLoading = false;
+      if (els.dashboardStatus) els.dashboardStatus.textContent = t('dashLoadError');
+      if (els.dashboardContent) els.dashboardContent.innerHTML = `<div class="dash-empty-banner">${esc(t('dashLoadError'))}</div>`;
+    } finally {
+      state.dashboardLoading = false;
+      if (els.refreshDashboardBtn) els.refreshDashboardBtn.disabled = false;
+    }
+  }
+
   // ---------- Admin tabs / render ----------
   async function renderAdmin() {
     // tabs
     document.querySelectorAll('.admin-tab').forEach(btn => {
       btn.classList.toggle('active', btn.getAttribute('data-admin-tab') === state.adminTab);
     });
+    if (els.adminOverviewTab) els.adminOverviewTab.classList.toggle('hidden', state.adminTab !== 'overview');
     els.adminOrdersTab.classList.toggle('hidden', state.adminTab !== 'orders');
     els.adminProductsTab.classList.toggle('hidden', state.adminTab !== 'products');
     if (els.adminChatTab) els.adminChatTab.classList.toggle('hidden', state.adminTab !== 'chat');
@@ -3007,6 +3414,7 @@
     if (els.ordersTabActive) els.ordersTabActive.classList.toggle('active', !state.ordersArchived);
     if (els.ordersTabArchived) els.ordersTabArchived.classList.toggle('active', !!state.ordersArchived);
 
+    if (state.adminTab === 'overview') loadDashboard();
     if (state.adminTab === 'orders') { loadOrders(); loadAdminChatThreads({ silent: true }); }
     if (state.adminTab === 'products') loadAdminProducts();
     if (state.adminTab === 'chat') { loadAdminChatThreads(); if (state.adminChat.activeThreadId) loadAdminChatMessages(state.adminChat.activeThreadId); startChatPolling(); }
@@ -3028,6 +3436,78 @@
       document.body.removeChild(ta);
       return true;
     }
+  }
+
+  // ---------- Sharing ----------
+  function buildAppUrl(extra = {}) {
+    try {
+      const url = new URL(location.href);
+      url.hash = '';
+      let build = url.searchParams.get('v') || '';
+      url.search = '';
+      if (!build) {
+        const sc = document.querySelector('script[src*="app.js"]');
+        const m = sc && String(sc.getAttribute('src') || '').match(/[?&]v=(\d+)/);
+        if (m) build = m[1];
+      }
+      if (build) url.searchParams.set('v', build);
+      Object.keys(extra || {}).forEach(k => {
+        if (extra[k] !== undefined && extra[k] !== null && extra[k] !== '') url.searchParams.set(k, String(extra[k]));
+      });
+      return url.toString();
+    } catch (_) {
+      return location.href;
+    }
+  }
+  function productSharePayload(p) {
+    const en = state.lang === 'en';
+    const url = buildAppUrl({ product: p.id });
+    const price = toInt(p.price, 0);
+    let title = t('shareProductText', { name: p.name, price: money(price) });
+    const oldPrice = toInt(p.old_price, 0);
+    const pct = discountPercent(p);
+    if (oldPrice > 0 && oldPrice > price) {
+      title += ' (' + t('shareProductOld', { old: money(oldPrice), pct }) + ')';
+    }
+    const desc = String(p.description || '').trim();
+    const lines = [title];
+    if (desc) lines.push(desc.length > 160 ? desc.slice(0, 157).trimEnd() + '…' : desc);
+    lines.push((en ? 'Order in ' : 'Заказать в ') + (CFG.SHOP_NAME || 'tide store') + (en ? ' Mini App.' : ' (Mini App).'));
+    return { url, title, text: lines.join('\n') };
+  }
+  function shopSharePayload() {
+    const shop = CFG.SHOP_NAME || 'tide store';
+    return { url: buildAppUrl(), title: shop, text: t('shareShopText', { shop }) };
+  }
+  async function shareLink(payload) {
+    if (!payload) return;
+    try { tgHaptic('selection'); } catch (_) {}
+    const inTelegram = !!(state.tg && state.tg.initData);
+    if (inTelegram) {
+      const shareUrl = 'https://t.me/share/url?url=' + encodeURIComponent(payload.url) + '&text=' + encodeURIComponent(payload.text);
+      try {
+        if (typeof state.tg.openTelegramLink === 'function') { state.tg.openTelegramLink(shareUrl); return; }
+        if (typeof state.tg.openLink === 'function') { state.tg.openLink(shareUrl); return; }
+      } catch (_) {}
+    }
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: payload.title || document.title, text: payload.text, url: payload.url });
+        return;
+      } catch (e) {
+        if (e && e.name === 'AbortError') return;
+      }
+    }
+    await copyText(payload.text + '\n' + payload.url);
+    try { tgHaptic('notify', 'success'); } catch (_) {}
+    toast(t('linkCopied'));
+  }
+  function shareProduct(p) {
+    if (!p) return;
+    shareLink(productSharePayload(p));
+  }
+  function shareShop() {
+    shareLink(shopSharePayload());
   }
 
   function openLink(url) {
@@ -3061,6 +3541,7 @@
     if (els.settingsBtn) els.settingsBtn.addEventListener('click', () => { tgHaptic('selection'); openSettings(); });
     if (els.settingsModalBackdrop) els.settingsModalBackdrop.addEventListener('click', closeSettings);
     if (els.settingsModalClose) els.settingsModalClose.addEventListener('click', closeSettings);
+    if (els.shareShopBtn) els.shareShopBtn.addEventListener('click', () => shareShop());
     document.querySelectorAll('input[name="appLang"]').forEach((inp) => {
       inp.addEventListener('change', () => { if (inp.checked) setLang(inp.value); });
     });
@@ -3170,6 +3651,16 @@
       });
     });
 
+    document.querySelectorAll('[data-dash-period]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.dashboardPeriod = btn.getAttribute('data-dash-period') || '7d';
+        tgHaptic('selection');
+        syncDashboardPeriodButtons();
+        if (!state.dashboardLoadedAt && !state.dashboardLoading) loadDashboard();
+        else renderDashboard();
+      });
+    });
+    if (els.refreshDashboardBtn) els.refreshDashboardBtn.addEventListener('click', () => loadDashboard());
     els.refreshOrdersBtn.addEventListener('click', loadOrders);
     els.refreshProductsBtn.addEventListener('click', loadAdminProducts);
     els.addProductBtn.addEventListener('click', () => openProductEditor(null));
