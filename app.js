@@ -13,6 +13,9 @@
   const STORAGE_FAVORITES_KEY = 'tide_favorites_v1';
   const STORAGE_LAST_ORDER_KEY = 'tide_last_order_v1';
   const LOW_STOCK_THRESHOLD = 3;
+  const SALE_CATEGORY_KEY = '__sale__';
+  const SALE_MIN_DISCOUNT_PCT = 20;
+  const BADGE_ORDER = ['HIT', 'NEW', 'SALE'];
 
   const I18N = {
     ru: {
@@ -80,7 +83,7 @@
       discountField: 'Скидка',
       descField: 'Описание',
       descPh: 'Короткое описание',
-      badgeField: 'Бейдж',
+      badgeField: 'Бейджи (можно несколько)',
       none: 'Нет',
       stockField: 'Количество (общее)',
       inStockField: 'В наличии',
@@ -225,6 +228,10 @@
       category_liquids: 'Жидкости',
       category_pod: 'POD-системы',
       category_chew: 'Жевательный табак',
+      category_sale: 'Слив-цена',
+      saleEmpty: 'Сейчас в «Слив-цене» нет товаров со скидкой больше 20%.',
+      saleHint: 'В «Слив-цену» автоматически попадают товары со скидкой больше 20% (из любой категории).',
+      saleQualifies: 'Попадёт в «Слив-цену»: скидка {pct}% больше 20%.',
       searchPlaceholder: 'Поиск по названию или описанию...',
       searchClear: 'Очистить поиск',
       favorites: 'Избранное',
@@ -317,7 +324,7 @@
       discountField: 'Discount',
       descField: 'Description',
       descPh: 'Short description',
-      badgeField: 'Badge',
+      badgeField: 'Badges (multiple)',
       none: 'None',
       stockField: 'Stock (total)',
       inStockField: 'In stock',
@@ -462,6 +469,10 @@
       category_liquids: 'Liquids',
       category_pod: 'POD systems',
       category_chew: 'Chewable tobacco',
+      category_sale: 'Sale',
+      saleEmpty: 'No products with a discount over 20% in “Sale” right now.',
+      saleHint: 'Products with a discount over 20% (from any category) automatically appear in “Sale”.',
+      saleQualifies: 'Will appear in “Sale”: {pct}% discount is over 20%.',
       searchPlaceholder: 'Search by name or description...',
       searchClear: 'Clear search',
       favorites: 'Favorites',
@@ -496,6 +507,7 @@
     'Жидкости': 'category_liquids',
     'POD-системы': 'category_pod',
     'Жевательный табак': 'category_chew',
+    '__sale__': 'category_sale',
   };
   // ---------- State ----------
   const state = {
@@ -660,7 +672,8 @@
     productOldPrice: $('productOldPrice'),
     productDiscountPreview: $('productDiscountPreview'),
     productDescription: $('productDescription'),
-    productBadge: $('productBadge'),
+    productBadgePicker: $('productBadgePicker'),
+    productSaleHint: $('productSaleHint'),
     productStockQty: $('productStockQty'),
     productInStock: $('productInStock'),
     productActive: $('productActive'),
@@ -1152,10 +1165,68 @@
   async function goAdmin() { showView('adminView'); await renderAdmin(); }
 
   // ---------- Catalog ----------
+  function discountPercent(p) {
+    const oldPrice = toInt(p && p.old_price, 0);
+    const price = toInt(p && p.price, 0);
+    if (!(oldPrice > 0 && oldPrice > price)) return 0;
+    return Math.round((1 - price / oldPrice) * 100);
+  }
+  function isSaleProduct(p) {
+    const oldPrice = toInt(p && p.old_price, 0);
+    const price = toInt(p && p.price, 0);
+    if (!(oldPrice > 0 && oldPrice > price)) return false;
+    return (oldPrice - price) * 100 > SALE_MIN_DISCOUNT_PCT * oldPrice;
+  }
+  function orderedBadges(badge) {
+    const seen = new Set();
+    const known = [];
+    const unknown = [];
+    String(badge || '').split(',').forEach(raw => {
+      const b = raw.trim();
+      if (!b) return;
+      const up = b.toUpperCase();
+      if (seen.has(up)) return;
+      seen.add(up);
+      if (BADGE_ORDER.includes(up)) known.push(up);
+      else unknown.push(b);
+    });
+    known.sort((a, b) => BADGE_ORDER.indexOf(a) - BADGE_ORDER.indexOf(b));
+    return known.concat(unknown);
+  }
+  function badgeToneClass(token) {
+    const b = String(token || '').trim().toUpperCase();
+    if (b === 'NEW') return 'badge-new';
+    if (b === 'HIT') return 'badge-hit';
+    if (b === 'SALE') return 'badge-sale';
+    return '';
+  }
+  function productBadgeItems(p) {
+    const items = [];
+    const pct = discountPercent(p);
+    if (pct > 0) items.push({ text: '-' + pct + '%', cls: 'badge-discount' });
+    orderedBadges(p && p.badge).forEach(b => {
+      const up = b.toUpperCase();
+      items.push({ text: BADGE_ORDER.includes(up) ? up : b, cls: badgeToneClass(b) });
+    });
+    return items;
+  }
+  function productBadgesHTML(p, extraClass = '') {
+    const items = productBadgeItems(p);
+    if (!items.length) return '';
+    return `<div class="product-badges${extraClass ? ' ' + extraClass : ''}">` +
+      items.map(it => `<span class="badge${it.cls ? ' ' + it.cls : ''}">${esc(it.text)}</span>`).join('') +
+      '</div>';
+  }
+
   function renderTabs() {
     const searching = !!state.searchQuery.trim();
-    els.categoryTabs.innerHTML = CATEGORIES.map(cat => `
-      <button class="tab-btn ${(!state.showFavoritesOnly && !searching && cat === state.activeCategory) ? 'active' : ''}" data-cat="${esc(cat)}">${esc(categoryLabel(cat))}</button>
+    const saleCount = state.products.filter(p => p && p.is_active && isSaleProduct(p)).length;
+    const tabs = [
+      { key: SALE_CATEGORY_KEY, label: t('category_sale'), isSale: true },
+      ...CATEGORIES.map(cat => ({ key: cat, label: categoryLabel(cat), isSale: false })),
+    ];
+    els.categoryTabs.innerHTML = tabs.map(tab => `
+      <button class="tab-btn ${tab.isSale ? 'tab-sale' : ''} ${(!state.showFavoritesOnly && !searching && tab.key === state.activeCategory) ? 'active' : ''}" data-cat="${esc(tab.key)}">${esc(tab.label)}${tab.isSale ? `<span class="tab-count">${saleCount}</span>` : ''}</button>
     `).join('');
     els.categoryTabs.querySelectorAll('[data-cat]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -1212,7 +1283,9 @@
         if (state.showFavoritesOnly) {
           if (!isFavorite(p.id)) return false;
         } else if (!q) {
-          if (p.category !== state.activeCategory) return false;
+          if (state.activeCategory === SALE_CATEGORY_KEY) {
+            if (!isSaleProduct(p)) return false;
+          } else if (p.category !== state.activeCategory) return false;
         }
         if (q) {
           const hay = [p.name, p.description, p.badge, categoryLabel(p.category)]
@@ -1238,6 +1311,7 @@
       let msg = t('emptyProducts');
       if (q) msg = t('searchNoResults', { q });
       else if (state.showFavoritesOnly) msg = t('favoritesEmpty');
+      else if (state.activeCategory === SALE_CATEGORY_KEY) msg = t('saleEmpty');
       setStatus(els.catalogStatus, msg);
       show(els.catalogStatus);
       els.productsGrid.innerHTML = '';
@@ -1265,14 +1339,6 @@
     updateFavoritesUI();
   }
 
-  function badgeClass(badge) {
-    const b = String(badge || '').toUpperCase();
-    if (b === 'NEW') return 'badge badge-new';
-    if (b === 'HIT') return 'badge badge-hit';
-    if (b === 'SALE') return 'badge badge-sale';
-    return 'badge';
-  }
-
   function productCardHTML(p) {
     const vars = activeVariantsFor(p.id);
     const hasVariants = vars.length > 0;
@@ -1282,10 +1348,6 @@
     const isFav = isFavorite(p.id);
     const oldPrice = toInt(p.old_price, 0);
     const hasDiscount = oldPrice > 0 && oldPrice > toInt(p.price, 0);
-    const discountPct = hasDiscount ? Math.round((1 - toInt(p.price,0) / oldPrice) * 100) : 0;
-    const badge = hasDiscount
-      ? `<div class="badge badge-discount">-${discountPct}%</div>`
-      : (p.badge ? `<div class="${badgeClass(p.badge)}">${esc(p.badge)}</div>` : '');
     const img = p.image_url
       ? `<img src="${esc(p.image_url)}" alt="${esc(p.name)}" loading="lazy" />`
       : `<div class="product-placeholder">${esc(p.name)}</div>`;
@@ -1308,7 +1370,7 @@
     return `
       <article class="product-card">
         <div class="product-media" data-open-product="${esc(p.id)}">
-          ${badge}
+          ${productBadgesHTML(p)}
           ${img}
           <button type="button" class="fav-btn ${isFav ? 'active' : ''}" data-fav="${esc(p.id)}" aria-label="${esc(favLabel)}" title="${esc(favLabel)}">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
@@ -1390,7 +1452,7 @@
 
     els.productModalContent.innerHTML = `
       <div class="detail">
-        <div class="detail-media">${img}</div>
+        <div class="detail-media">${productBadgesHTML(p, 'detail-badges')}${img}</div>
         <div class="detail-info">
           <div class="detail-cat-row">
             <div class="detail-category">${esc(categoryLabel(p.category))}</div>
@@ -1903,6 +1965,7 @@
       state.products = getDemoProducts();
       state.variantsByProduct = getDemoVariants();
       state.productsLoaded = true;
+      renderTabs();
       renderProducts();
       return;
     }
@@ -1932,6 +1995,7 @@
       });
       state.variantsByProduct = map;
       state.productsLoaded = true;
+      renderTabs();
       renderProducts();
     } catch (e) {
       console.error('loadCatalog error', e);
@@ -2569,6 +2633,7 @@
               <span class="pill ${p.is_active ? 'green' : 'gray'}">${p.is_active ? esc(state.lang==='en'?'In catalog':'\u0412 \u043a\u0430\u0442\u0430\u043b\u043e\u0433\u0435') : esc(t('hidden'))}</span>
               ${!p.in_stock ? '<span class="pill red">' + esc(t('outOfStock')) + '</span>' : ''}
               ${lowStock ? '<span class="pill amber">' + esc(t('lowStockBadge')) + ': ' + stock + '</span>' : ''}
+              ${productBadgeItems(p).map(it => '<span class="badge admin-badge' + (it.cls ? ' ' + it.cls : '') + '">' + esc(it.text) + '</span>').join('')}
             </div>
           </div>
           <div class="admin-product-actions">
@@ -2610,7 +2675,7 @@
       els.productPrice.value = toInt(p.price, 0);
       if (els.productOldPrice) els.productOldPrice.value = toInt(p.old_price, 0) || '';
       els.productDescription.value = p.description || '';
-      els.productBadge.value = p.badge || '';
+      setBadgePicker(p.badge || '');
       els.productStockQty.value = toInt(p.stock_qty, 0);
       els.productInStock.checked = !!p.in_stock;
       els.productActive.checked = !!p.is_active;
@@ -2627,11 +2692,11 @@
     } else {
       els.productId.value = '';
       els.productName.value = '';
-      els.productCategory.value = state.activeCategory || CATEGORIES[0];
+      els.productCategory.value = CATEGORIES.includes(state.activeCategory) ? state.activeCategory : CATEGORIES[0];
       els.productPrice.value = 0;
       if (els.productOldPrice) els.productOldPrice.value = '';
       els.productDescription.value = '';
-      els.productBadge.value = '';
+      setBadgePicker('');
       els.productStockQty.value = 0;
       els.productInStock.checked = true;
       els.productActive.checked = true;
@@ -2670,10 +2735,34 @@
     }
   }
 
+  function setBadgePicker(badge) {
+    const tokens = orderedBadges(badge);
+    const upper = tokens.map(x => x.toUpperCase());
+    if (els.productBadgePicker) {
+      els.productBadgePicker.querySelectorAll('input[name="productBadgeOpt"]').forEach(inp => {
+        inp.checked = upper.includes(inp.value.toUpperCase());
+      });
+    }
+    state.editorCustomBadges = tokens.filter(x => !BADGE_ORDER.includes(x.toUpperCase()));
+  }
+
+  function getSelectedBadges() {
+    const picked = [];
+    if (els.productBadgePicker) {
+      els.productBadgePicker.querySelectorAll('input[name="productBadgeOpt"]:checked').forEach(inp => {
+        picked.push(inp.value.toUpperCase());
+      });
+    }
+    const known = BADGE_ORDER.filter(b => picked.includes(b));
+    const custom = (state.editorCustomBadges || []).filter(b => !known.includes(String(b).toUpperCase()));
+    return known.concat(custom);
+  }
+
   function updateDiscountPreview() {
     if (!els.productDiscountPreview) return;
     const price = toInt(els.productPrice.value, 0);
     const oldPrice = toInt(els.productOldPrice ? els.productOldPrice.value : 0, 0);
+    const inSale = oldPrice > 0 && price >= 0 && oldPrice > price && (oldPrice - price) * 100 > SALE_MIN_DISCOUNT_PCT * oldPrice;
     if (oldPrice > 0 && price > 0 && oldPrice > price) {
       const pct = Math.round((1 - price / oldPrice) * 100);
       els.productDiscountPreview.value = '-' + pct + '% (' + (oldPrice - price).toLocaleString(state.lang === 'en' ? 'en-US' : 'ru-RU') + ' \u20bd)';
@@ -2681,6 +2770,16 @@
       els.productDiscountPreview.value = state.lang === 'en' ? 'Old price must be higher than new price' : '\u0421\u0442\u0430\u0440\u0430\u044f \u0446\u0435\u043d\u0430 \u0434\u043e\u043b\u0436\u043d\u0430 \u0431\u044b\u0442\u044c \u0431\u043e\u043b\u044c\u0448\u0435 \u043d\u043e\u0432\u043e\u0439';
     } else {
       els.productDiscountPreview.value = '\u2014';
+    }
+    if (els.productSaleHint) {
+      if (inSale) {
+        const pct = Math.round((1 - price / oldPrice) * 100);
+        els.productSaleHint.textContent = t('saleQualifies', { pct });
+        els.productSaleHint.classList.add('qualifies');
+      } else {
+        els.productSaleHint.textContent = t('saleHint');
+        els.productSaleHint.classList.remove('qualifies');
+      }
     }
   }
 
@@ -2756,7 +2855,7 @@
     const price = toInt(els.productPrice.value, 0);
     const oldPrice = Math.max(0, toInt(els.productOldPrice ? els.productOldPrice.value : 0, 0));
     const description = els.productDescription.value.trim();
-    const badge = (els.productBadge.value || '').trim() || null;
+    const badge = getSelectedBadges().join(',') || null;
     const stockQty = toInt(els.productStockQty.value, 0);
     const inStock = !!els.productInStock.checked;
     const isActive = !!els.productActive.checked;

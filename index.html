@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=6" />
+  <link rel="stylesheet" href="./styles.css?v=7" />
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -418,20 +418,20 @@
             <textarea id="productDescription" rows="2" placeholder="Короткое описание" data-i18n-placeholder="descPh"></textarea>
           </label>
           <div class="field-row">
-            <label class="field">
-              <span data-i18n="badgeField">Бейдж</span>
-              <select id="productBadge">
-                <option value="" data-i18n="none">Нет</option>
-                <option value="NEW">NEW</option>
-                <option value="HIT">HIT</option>
-                <option value="SALE">SALE</option>
-              </select>
-            </label>
+            <div class="field">
+              <span data-i18n="badgeField">Бейджи (можно несколько)</span>
+              <div class="badge-picker" id="productBadgePicker" role="group" aria-label="Бейджи">
+                <label class="badge-option badge-option-hit"><input type="checkbox" name="productBadgeOpt" value="HIT" /><span>HIT</span></label>
+                <label class="badge-option badge-option-new"><input type="checkbox" name="productBadgeOpt" value="NEW" /><span>NEW</span></label>
+                <label class="badge-option badge-option-sale"><input type="checkbox" name="productBadgeOpt" value="SALE" /><span>SALE</span></label>
+              </div>
+            </div>
             <label class="field">
               <span data-i18n="stockField">Количество (общее)</span>
               <input type="number" id="productStockQty" min="0" step="1" value="0" />
             </label>
           </div>
+          <p class="sale-hint muted small" id="productSaleHint"></p>
           <div class="field-row">
             <label class="field checkbox-field">
               <input type="checkbox" id="productInStock" checked />
@@ -482,7 +482,7 @@
   <div id="toast" class="toast hidden"></div>
 
   <script src="./config.js"></script>
-  <script src="./app.js?v=6"></script>
+  <script src="./app.js?v=7"></script>
 </body>
 </html>
 
