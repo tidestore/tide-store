@@ -8,7 +8,426 @@
   const CATEGORIES = CFG.CATEGORIES || ['Одноразки', 'Жидкости', 'POD-системы', 'Жевательный табак'];
   const STORAGE_CART_KEY = 'tide_cart_v1';
   const STORAGE_AGE_KEY = 'tide_age_ok_v1';
+  const STORAGE_LANG_KEY = 'tide_lang_v1';
+  const STORAGE_THEME_KEY = 'tide_theme_v1';
 
+  const I18N = {
+    ru: {
+      city: 'Екатеринбург',
+      admin: 'Админка',
+      settings: 'Настройки',
+      chatWithShop: 'Чат с магазином',
+      cart: 'Корзина',
+      catalogKicker: 'Каталог',
+      heroTitle: 'Выбери своё',
+      loadingProducts: 'Загружаем товары...',
+      cartTitle: 'Корзина',
+      checkoutTitle: 'Оформление',
+      nameLabel: 'Имя',
+      namePh: 'Как вас обращаться?',
+      phoneLabel: 'Телефон',
+      deliveryMethodLabel: 'Способ получения',
+      delivery: 'Доставка',
+      pickup: 'Самовывоз',
+      addressLabel: 'Адрес в Екатеринбурге',
+      pickupAddressLabel: 'Адрес самовывоза (уточним в чате)',
+      addressPh: 'Улица, дом, квартира',
+      pickupPh: 'Например: заберу вечером',
+      commentLabel: 'Комментарий к заказу',
+      commentPh: 'Например: позвонить за 10 минут',
+      checkoutNote: 'После оформления заказ сохранится в системе, а вам откроется чат с продавцом с готовым текстом заказа.',
+      placeOrder: 'Оформить заказ',
+      placingOrder: 'Оформляем...',
+      orderPlaced: 'Заказ оформлен',
+      orderSavedPrefix: 'Заказ №',
+      orderSavedSuffix: ' сохранён. Откройте чат с продавцом и отправьте готовое сообщение.',
+      openSellerTg: 'Открыть чат с продавцом в Telegram',
+      openInAppChat: 'Чат внутри магазина',
+      copyOrderText: 'Скопировать текст заказа',
+      backToCatalog: 'Вернуться в каталог',
+      adminTitle: 'Админка',
+      addProduct: '+ Товар',
+      ordersTab: 'Заказы',
+      productsTab: 'Товары',
+      chatsTab: 'Чаты',
+      settingsTab: 'Настройки',
+      activeOrders: 'Активные',
+      archivedOrders: 'Архив',
+      loadingOrders: 'Загрузка заказов...',
+      refresh: 'Обновить',
+      adminChatsHint: 'Откройте чат клиента, чтобы ответить.',
+      selectChat: 'Выберите чат',
+      adminChatSub: 'Сообщения клиентов из Mini App',
+      chatNotSelected: 'Пока чат не выбран.',
+      adminChatPlaceholder: 'Ответ клиенту...',
+      send: 'Отправить',
+      shopSettings: 'Настройки магазина',
+      deliveryFeeLabel: 'Стоимость доставки (₽)',
+      freeFromLabel: 'Бесплатная доставка от (₽, 0 = выключено)',
+      serviceFeeLabel: 'Сервисный сбор (₽)',
+      orderUsernameLabel: 'Telegram для заказов (username без @)',
+      saveSettings: 'Сохранить настройки',
+      productTitle: 'Товар',
+      newProduct: 'Новый товар',
+      nameField: 'Название',
+      categoryField: 'Категория',
+      priceField: 'Цена (₽)',
+      oldPriceField: 'Старая цена (₽, для скидки)',
+      oldPricePh: '0 = без скидки',
+      discountField: 'Скидка',
+      descField: 'Описание',
+      descPh: 'Короткое описание',
+      badgeField: 'Бейдж',
+      none: 'Нет',
+      stockField: 'Количество (общее)',
+      inStockField: 'В наличии',
+      activeField: 'Показывать в каталоге',
+      photoField: 'Фото товара',
+      photoUrlPh: 'или ссылка на фото (https://...)',
+      photoHint: 'Можно загрузить файл или вставить ссылку.',
+      variantsTitle: 'Вкусы / варианты',
+      variantsHint: 'Для жидкостей и табака. Если вариантов нет — оставьте пустым.',
+      addFlavor: '+ Вкус',
+      delete: 'Удалить',
+      cancel: 'Отмена',
+      save: 'Сохранить',
+      close: 'Закрыть',
+      ageTitle: 'Подтвердите возраст',
+      ageText: 'В магазине представлены товары для взрослых. Вам есть 18 лет?',
+      ageYes: 'Да, мне есть 18',
+      ageNo: 'Нет',
+      ageNote: 'Нажимая «Да», вы подтверждаете, что вам исполнилось 18 лет.',
+      ageBlockedTitle: 'Вход ограничен',
+      ageBlockedText: 'Магазин доступен только пользователям старше 18 лет.',
+      settingsEyebrow: 'Настройки',
+      settingsTitle: 'Вид приложения',
+      settingsSub: 'Язык и тема сохраняются на этом устройстве.',
+      languageLabel: 'Язык',
+      themeLabel: 'Тема',
+      themeLight: 'Светлая',
+      themeDark: 'Тёмная',
+      supportEyebrow: 'Поддержка',
+      chatModalSub: 'Напишите вопрос по заказу, наличию или доставке. Ответ придёт здесь.',
+      chatLoading: 'Загрузка чата...',
+      chatQuickDelivery: 'Доставка',
+      chatQuickStock: 'Наличие',
+      chatQuickChange: 'Изменить заказ',
+      chatPlaceholder: 'Напишите сообщение...',
+      chatUrgent: 'Срочный вопрос:',
+      heroNoteFree: 'Доставка по Екатеринбургу · от {from} ₽ бесплатно',
+      heroNotePaid: 'Доставка по Екатеринбургу · {fee} ₽ · от {from} ₽ бесплатно',
+      heroNotePaidNoFree: 'Доставка по Екатеринбургу · {fee} ₽',
+      emptyProducts: 'Товаров в этой категории пока нет.',
+      noProductsFound: 'Товары не найдены. Проверьте Supabase и таблицу products.',
+      loadError: 'Ошибка загрузки',
+      cartEmpty: 'Корзина пуста',
+      cartEmptyHint: 'Добавьте что-нибудь из каталога.',
+      goToCatalog: 'Перейти в каталог',
+      total: 'Итого',
+      subtotal: 'Товары',
+      deliveryFree: 'Бесплатно',
+      checkout: 'Оформить',
+      serviceFee: 'Сервисный сбор',
+      sum: 'Сумма',
+      toPay: 'К оплате',
+      nameRequired: 'Введите имя',
+      phoneRequired: 'Введите телефон',
+      addressRequired: 'Введите адрес доставки по Екатеринбургу',
+      cartEmptyToast: 'Корзина пуста',
+      orderCreated: 'Заказ оформлен',
+      orderError: 'Ошибка оформления заказа: ',
+      orderSendError: 'Ошибка отправки заказа',
+      copyDone: 'Текст заказа скопирован',
+      copyFail: 'Не удалось скопировать',
+      addedToCart: 'Добавлено в корзину',
+      selectVariant: 'Выберите вариант',
+      variantUnavailable: 'Этот вариант закончился',
+      outOfStock: 'Нет в наличии',
+      inStock: 'В наличии',
+      left: 'Осталось',
+      add: 'Добавить',
+      pcs: 'шт.',
+      edit: 'Редактировать',
+      open: 'Открыть',
+      hidden: 'Скрыт',
+      noDesc: 'Без описания',
+      noPhoto: 'Нет фото',
+      noOrders: 'Заказов пока нет.',
+      noActiveOrders: 'Активных заказов нет.',
+      noArchivedOrders: 'В архиве пусто.',
+      activeOrdersCount: 'Активные заказы: {n}',
+      archivedOrdersCount: 'Архив заказов: {n}',
+      orderNumber: 'Заказ №{n}',
+      adminAccessChecking: 'Проверяем доступ...',
+      adminChecking: 'Проверяем права администратора...',
+      adminAccessDenied: 'Админ-доступ не подтверждён. Проверьте TELEGRAM_BOT_TOKEN в секретах Supabase и ADMIN_TG_ID.',
+      adminAccessOk: 'Доступ подтверждён.',
+      adminOpenFromTg: 'Откройте Mini App из Telegram (нужен initData).',
+      adminNotConfigured: 'Supabase не настроен (config.js).',
+      adminSupabaseNotConnected: 'Supabase не подключён.',
+      settingsSaved: 'Настройки сохранены',
+      settingsSaveError: 'Ошибка сохранения: ',
+      productSaved: 'Товар сохранён',
+      productSaveError: 'Ошибка сохранения товара: ',
+      productDeleted: 'Товар удалён',
+      productDeleteError: 'Ошибка удаления: ',
+      deleteProductConfirm: 'Удалить товар «{name}»? Это действие нельзя отменить.',
+      fillNamePrice: 'Заполните название и цену',
+      photoUploadFail: 'Не удалось загрузить фото. Вставьте ссылку на фото вручную.',
+      photoUploadError: 'Ошибка загрузки фото: ',
+      saveFirstForPhoto: 'Сначала сохраните товар, потом загрузите фото (или вставьте ссылку).',
+      storageBucketMissing: 'Storage bucket не найден. Выполните SQL настройки (storage bucket product-images) или вставьте ссылку на фото.',
+      chatEmpty: 'Пока сообщений нет. Напишите нам 👋',
+      chatLoadError: 'Не удалось загрузить чат.',
+      chatSendError: 'Не удалось отправить сообщение.',
+      chatOpened: 'Чат открыт',
+      chatOrderRef: 'Чат по заказу №{n}',
+      chatNoTg: 'Этот чат без Telegram-ссылки (заказ без telegram user id).',
+      adminChatsEmpty: 'Пока чатов нет.',
+      adminChatsLoadError: 'Не удалось загрузить чаты.',
+      selectChatHint: 'Выберите чат',
+      replySent: 'Ответ отправлен',
+      openChat: 'Открыть чат',
+      noMessagesYet: 'Пока нет сообщений',
+      you: 'Вы',
+      client: 'Клиент',
+      shop: 'Магазин',
+      today: 'Сегодня',
+      yesterday: 'Вчера',
+      orderActionOpenChat: 'Чат',
+      orderActionTelegram: 'Telegram',
+      orderActionCopy: 'Скопировать',
+      statusNew: 'Новый',
+      statusAccepted: 'Принят',
+      statusPacking: 'Собирается',
+      statusDelivering: 'В пути',
+      statusDone: 'Выдан',
+      statusCanceled: 'Отменён',
+      stockOf: 'из {n}',
+      variantName: 'Название вкуса',
+      variantStock: 'Остаток',
+      price: 'Цена',
+      oldPrice: 'Старая цена',
+      discount: 'Скидка',
+      noDiscount: '—',
+      category_all: 'Все',
+      category_disposable: 'Одноразки',
+      category_liquids: 'Жидкости',
+      category_pod: 'POD-системы',
+      category_chew: 'Жевательный табак',
+    },
+    en: {
+      city: 'Yekaterinburg',
+      admin: 'Admin',
+      settings: 'Settings',
+      chatWithShop: 'Chat with shop',
+      cart: 'Cart',
+      catalogKicker: 'Catalog',
+      heroTitle: 'Choose yours',
+      loadingProducts: 'Loading products...',
+      cartTitle: 'Cart',
+      checkoutTitle: 'Checkout',
+      nameLabel: 'Name',
+      namePh: 'How should we call you?',
+      phoneLabel: 'Phone',
+      deliveryMethodLabel: 'Delivery method',
+      delivery: 'Delivery',
+      pickup: 'Pickup',
+      addressLabel: 'Address in Yekaterinburg',
+      pickupAddressLabel: 'Pickup details (we will confirm in chat)',
+      addressPh: 'Street, house, apartment',
+      pickupPh: 'For example: I will pick up in the evening',
+      commentLabel: 'Order comment',
+      commentPh: 'For example: call 10 minutes before arrival',
+      checkoutNote: 'After placing the order it will be saved in the system and a chat with the seller will open with a ready-made message.',
+      placeOrder: 'Place order',
+      placingOrder: 'Placing...',
+      orderPlaced: 'Order placed',
+      orderSavedPrefix: 'Order #',
+      orderSavedSuffix: ' has been saved. Open the seller chat and send the ready-made message.',
+      openSellerTg: 'Open seller chat in Telegram',
+      openInAppChat: 'In-app chat',
+      copyOrderText: 'Copy order text',
+      backToCatalog: 'Back to catalog',
+      adminTitle: 'Admin',
+      addProduct: '+ Product',
+      ordersTab: 'Orders',
+      productsTab: 'Products',
+      chatsTab: 'Chats',
+      settingsTab: 'Settings',
+      activeOrders: 'Active',
+      archivedOrders: 'Archive',
+      loadingOrders: 'Loading orders...',
+      refresh: 'Refresh',
+      adminChatsHint: 'Open a customer chat to reply.',
+      selectChat: 'Select a chat',
+      adminChatSub: 'Customer messages from the Mini App',
+      chatNotSelected: 'No chat selected yet.',
+      adminChatPlaceholder: 'Reply to customer...',
+      send: 'Send',
+      shopSettings: 'Shop settings',
+      deliveryFeeLabel: 'Delivery fee (₽)',
+      freeFromLabel: 'Free delivery from (₽, 0 = off)',
+      serviceFeeLabel: 'Service fee (₽)',
+      orderUsernameLabel: 'Telegram for orders (username without @)',
+      saveSettings: 'Save settings',
+      productTitle: 'Product',
+      newProduct: 'New product',
+      nameField: 'Name',
+      categoryField: 'Category',
+      priceField: 'Price (₽)',
+      oldPriceField: 'Old price (₽, for discount)',
+      oldPricePh: '0 = no discount',
+      discountField: 'Discount',
+      descField: 'Description',
+      descPh: 'Short description',
+      badgeField: 'Badge',
+      none: 'None',
+      stockField: 'Stock (total)',
+      inStockField: 'In stock',
+      activeField: 'Show in catalog',
+      photoField: 'Product photo',
+      photoUrlPh: 'or paste photo URL (https://...)',
+      photoHint: 'You can upload a file or paste a link.',
+      variantsTitle: 'Flavors / variants',
+      variantsHint: 'For liquids and chew. Leave empty if there are no variants.',
+      addFlavor: '+ Flavor',
+      delete: 'Delete',
+      cancel: 'Cancel',
+      save: 'Save',
+      close: 'Close',
+      ageTitle: 'Confirm your age',
+      ageText: 'This store contains age-restricted products. Are you 18 or older?',
+      ageYes: 'Yes, I am 18+',
+      ageNo: 'No',
+      ageNote: 'By tapping “Yes”, you confirm that you are 18 years old or older.',
+      ageBlockedTitle: 'Access restricted',
+      ageBlockedText: 'This store is available only to users aged 18+.',
+      settingsEyebrow: 'Settings',
+      settingsTitle: 'App appearance',
+      settingsSub: 'Language and theme are saved on this device.',
+      languageLabel: 'Language',
+      themeLabel: 'Theme',
+      themeLight: 'Light',
+      themeDark: 'Dark',
+      supportEyebrow: 'Support',
+      chatModalSub: 'Ask about your order, availability, or delivery. The reply will appear here.',
+      chatLoading: 'Loading chat...',
+      chatQuickDelivery: 'Delivery',
+      chatQuickStock: 'Stock',
+      chatQuickChange: 'Change order',
+      chatPlaceholder: 'Type a message...',
+      chatUrgent: 'Urgent question:',
+      heroNoteFree: 'Delivery in Yekaterinburg · free from {from} ₽',
+      heroNotePaid: 'Delivery in Yekaterinburg · {fee} ₽ · free from {from} ₽',
+      heroNotePaidNoFree: 'Delivery in Yekaterinburg · {fee} ₽',
+      emptyProducts: 'No products in this category yet.',
+      noProductsFound: 'No products found. Check Supabase and the products table.',
+      loadError: 'Loading error',
+      cartEmpty: 'Cart is empty',
+      cartEmptyHint: 'Add something from the catalog.',
+      goToCatalog: 'Go to catalog',
+      total: 'Total',
+      subtotal: 'Items',
+      deliveryFree: 'Free',
+      checkout: 'Checkout',
+      serviceFee: 'Service fee',
+      sum: 'Subtotal',
+      toPay: 'To pay',
+      nameRequired: 'Enter your name',
+      phoneRequired: 'Enter your phone number',
+      addressRequired: 'Enter a delivery address in Yekaterinburg',
+      cartEmptyToast: 'Cart is empty',
+      orderCreated: 'Order placed',
+      orderError: 'Order error: ',
+      orderSendError: 'Order send error',
+      copyDone: 'Order text copied',
+      copyFail: 'Could not copy',
+      addedToCart: 'Added to cart',
+      selectVariant: 'Choose a variant',
+      variantUnavailable: 'This variant is out of stock',
+      outOfStock: 'Out of stock',
+      inStock: 'In stock',
+      left: 'Left',
+      add: 'Add',
+      pcs: 'pcs',
+      edit: 'Edit',
+      open: 'Open',
+      hidden: 'Hidden',
+      noDesc: 'No description',
+      noPhoto: 'No photo',
+      noOrders: 'No orders yet.',
+      noActiveOrders: 'No active orders.',
+      noArchivedOrders: 'Archive is empty.',
+      activeOrdersCount: 'Active orders: {n}',
+      archivedOrdersCount: 'Archived orders: {n}',
+      orderNumber: 'Order #{n}',
+      adminAccessChecking: 'Checking access...',
+      adminChecking: 'Checking admin permissions...',
+      adminAccessDenied: 'Admin access was not confirmed. Check TELEGRAM_BOT_TOKEN in Supabase secrets and ADMIN_TG_ID.',
+      adminAccessOk: 'Access confirmed.',
+      adminOpenFromTg: 'Open the Mini App from Telegram (initData is required).',
+      adminNotConfigured: 'Supabase is not configured (config.js).',
+      adminSupabaseNotConnected: 'Supabase is not connected.',
+      settingsSaved: 'Settings saved',
+      settingsSaveError: 'Save error: ',
+      productSaved: 'Product saved',
+      productSaveError: 'Product save error: ',
+      productDeleted: 'Product deleted',
+      productDeleteError: 'Delete error: ',
+      deleteProductConfirm: 'Delete product “{name}”? This cannot be undone.',
+      fillNamePrice: 'Fill in name and price',
+      photoUploadFail: 'Could not upload photo. Paste a photo URL manually.',
+      photoUploadError: 'Photo upload error: ',
+      saveFirstForPhoto: 'Save the product first, then upload a photo (or paste a link).',
+      storageBucketMissing: 'Storage bucket not found. Run the SQL setup (product-images bucket) or paste a photo URL.',
+      chatEmpty: 'No messages yet. Write to us 👋',
+      chatLoadError: 'Could not load chat.',
+      chatSendError: 'Could not send message.',
+      chatOpened: 'Chat opened',
+      chatOrderRef: 'Chat for order #{n}',
+      chatNoTg: 'This chat has no Telegram link (order has no Telegram user id).',
+      adminChatsEmpty: 'No chats yet.',
+      adminChatsLoadError: 'Could not load chats.',
+      selectChatHint: 'Select a chat',
+      replySent: 'Reply sent',
+      openChat: 'Open chat',
+      noMessagesYet: 'No messages yet',
+      you: 'You',
+      client: 'Client',
+      shop: 'Shop',
+      today: 'Today',
+      yesterday: 'Yesterday',
+      orderActionOpenChat: 'Chat',
+      orderActionTelegram: 'Telegram',
+      orderActionCopy: 'Copy',
+      statusNew: 'New',
+      statusAccepted: 'Accepted',
+      statusPacking: 'Packing',
+      statusDelivering: 'On the way',
+      statusDone: 'Completed',
+      statusCanceled: 'Canceled',
+      stockOf: 'of {n}',
+      variantName: 'Flavor name',
+      variantStock: 'Stock',
+      price: 'Price',
+      oldPrice: 'Old price',
+      discount: 'Discount',
+      noDiscount: '—',
+      category_all: 'All',
+      category_disposable: 'Disposables',
+      category_liquids: 'Liquids',
+      category_pod: 'POD systems',
+      category_chew: 'Chewable tobacco',
+    }
+  };
+
+  const CATEGORY_I18N_KEYS = {
+    'Одноразки': 'category_disposable',
+    'Жидкости': 'category_liquids',
+    'POD-системы': 'category_pod',
+    'Жевательный табак': 'category_chew',
+  };
   // ---------- State ----------
   const state = {
     products: [],
@@ -21,6 +440,8 @@
     },
     activeCategory: CATEGORIES[0],
     cart: loadCart(),
+    lang: loadLang(),
+    theme: loadTheme(),
     isAdmin: false,
     adminVerified: false,
     adminTab: 'orders',
@@ -28,6 +449,10 @@
     editingProductId: null,
     editingVariants: [],
     orders: [],
+    chat: { messages: [], lastSig: '', sending: false, poll: null, disabled: false, threadId: null },
+    adminChat: { threads: [], messages: [], activeThreadId: null, sending: false },
+    lastOrderMessage: '',
+    lastOrderLink: '',
     tg: window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null,
   };
 
@@ -82,8 +507,42 @@
     submitOrderBtn: $('submitOrderBtn'),
     successOrderId: $('successOrderId'),
     successTgLink: $('successTgLink'),
+    successOpenChatBtn: $('successOpenChatBtn'),
     successCopyBtn: $('successCopyBtn'),
     successBackBtn: $('successBackBtn'),
+    // settings
+    settingsBtn: $('settingsBtn'),
+    settingsModal: $('settingsModal'),
+    settingsModalBackdrop: $('settingsModalBackdrop'),
+    settingsModalClose: $('settingsModalClose'),
+    heroNote: $('heroNote'),
+    brandCity: $('brandCity'),
+    // chat
+    chatBtn: $('chatBtn'),
+    chatBadge: $('chatBadge'),
+    chatModal: $('chatModal'),
+    chatModalBackdrop: $('chatModalBackdrop'),
+    chatModalClose: $('chatModalClose'),
+    chatMessages: $('chatMessages'),
+    chatForm: $('chatForm'),
+    chatInput: $('chatInput'),
+    chatSendBtn: $('chatSendBtn'),
+    chatTgLink: $('chatTgLink'),
+    chatModalTitle: $('chatModalTitle'),
+    chatModalSub: $('chatModalSub'),
+    // admin chat
+    adminChatBadge: $('adminChatBadge'),
+    adminChatTab: $('adminChatTab'),
+    adminChatsStatus: $('adminChatsStatus'),
+    refreshChatsBtn: $('refreshChatsBtn'),
+    adminChatThreads: $('adminChatThreads'),
+    adminChatTitle: $('adminChatTitle'),
+    adminChatSub: $('adminChatSub'),
+    adminChatOpenTg: $('adminChatOpenTg'),
+    adminChatMessages: $('adminChatMessages'),
+    adminChatForm: $('adminChatForm'),
+    adminChatInput: $('adminChatInput'),
+    adminChatSendBtn: $('adminChatSendBtn'),
     backToCatalogFromAdmin: $('backToCatalogFromAdmin'),
     addProductBtn: $('addProductBtn'),
     adminOrdersTab: $('adminOrdersTab'),
@@ -136,9 +595,36 @@
     const n = Number(v);
     return Number.isFinite(n) ? Math.round(n) : def;
   }
+  function loadLang() {
+    try {
+      const v = localStorage.getItem(STORAGE_LANG_KEY);
+      if (v === 'ru' || v === 'en') return v;
+    } catch (_) {}
+    const nav = (navigator.language || '').toLowerCase();
+    return nav.startsWith('ru') ? 'ru' : 'en';
+  }
+  function loadTheme() {
+    try {
+      const v = localStorage.getItem(STORAGE_THEME_KEY);
+      if (v === 'light' || v === 'dark') return v;
+    } catch (_) {}
+    return 'light';
+  }
+  function t(key, vars = {}) {
+    const dict = I18N[state.lang] || I18N.ru;
+    let out = (dict && Object.prototype.hasOwnProperty.call(dict, key)) ? dict[key] : (I18N.ru[key] ?? key);
+    for (const [k, v] of Object.entries(vars)) out = String(out).replaceAll(`{${k}}`, String(v));
+    return out;
+  }
+  function categoryLabel(cat) {
+    if (!cat || cat === 'Все') return t('category_all');
+    const key = CATEGORY_I18N_KEYS[cat];
+    return key ? t(key) : cat;
+  }
   function money(n) {
     const num = toInt(n, 0);
-    return num.toLocaleString('ru-RU') + ' ' + (state.settings.currency || CFG.CURRENCY || '₽');
+    const locale = state.lang === 'en' ? 'en-US' : 'ru-RU';
+    return num.toLocaleString(locale) + ' ' + (state.settings.currency || CFG.CURRENCY || '₽');
   }
   function esc(str) {
     return String(str ?? '')
@@ -161,6 +647,165 @@
   function show(el) { el && el.classList.remove('hidden'); }
   function hide(el) { el && el.classList.add('hidden'); }
   function setStatus(el, msg) { if (el) el.textContent = msg; }
+  function formatDate(iso) {
+    try {
+      const d = new Date(iso);
+      return d.toLocaleString(state.lang === 'en' ? 'en-US' : 'ru-RU', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' });
+    } catch (_) { return iso || ''; }
+  }
+
+  function applyTheme() {
+    const theme = state.theme === 'dark' ? 'dark' : 'light';
+    state.theme = theme;
+    document.documentElement.setAttribute('data-theme', theme);
+    document.body.classList.toggle('theme-dark', theme === 'dark');
+    try { localStorage.setItem(STORAGE_THEME_KEY, theme); } catch (_) {}
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#111418' : '#fcfcfc');
+    applyTelegramThemeColors();
+    syncSettingsControls();
+  }
+
+  function applyI18n() {
+    const lang = state.lang === 'en' ? 'en' : 'ru';
+    state.lang = lang;
+    document.documentElement.lang = lang;
+    try { localStorage.setItem(STORAGE_LANG_KEY, lang); } catch (_) {}
+
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      const key = el.getAttribute('data-i18n');
+      if (!key) return;
+      const val = t(key);
+      if (val == null) return;
+      el.textContent = val;
+    });
+
+    document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+      const key = el.getAttribute('data-i18n-placeholder');
+      if (!key) return;
+      const val = t(key);
+      if (val != null) el.setAttribute('placeholder', val);
+    });
+
+    document.querySelectorAll('[data-i18n-title]').forEach((el) => {
+      const key = el.getAttribute('data-i18n-title');
+      if (!key) return;
+      const val = t(key);
+      if (val != null) el.setAttribute('title', val);
+    });
+
+    document.querySelectorAll('[data-i18n-aria]').forEach((el) => {
+      const key = el.getAttribute('data-i18n-aria');
+      if (!key) return;
+      const val = t(key);
+      if (val != null) el.setAttribute('aria-label', val);
+    });
+
+    // special cases
+    if (els.brandCity) els.brandCity.textContent = t('city');
+    if (els.chatModalTitle) els.chatModalTitle.textContent = state.lang === 'en' ? `Chat with ${CFG.SHOP_NAME || 'tide store'}` : `Чат с ${CFG.SHOP_NAME || 'tide store'}`;
+    if (els.submitOrderBtn && !els.submitOrderBtn.disabled) els.submitOrderBtn.textContent = t('placeOrder');
+    if (els.saveProductBtn && !els.saveProductBtn.disabled) els.saveProductBtn.textContent = t('save');
+    if (els.chatSendBtn && !els.chatSendBtn.disabled) els.chatSendBtn.textContent = t('send');
+    if (els.adminChatSendBtn && !els.adminChatSendBtn.disabled) els.adminChatSendBtn.textContent = t('send');
+
+    updateDeliveryLabels();
+    syncSettingsControls();
+    renderHeroNote();
+    renderTabs();
+    renderProducts();
+    if (!els.cartView.classList.contains('hidden')) renderCart();
+    if (!els.checkoutView.classList.contains('hidden')) { renderCheckoutTotals(); syncAddressVisibility(); }
+    if (!els.adminView.classList.contains('hidden')) {
+      renderAdminProducts();
+      renderOrders();
+      renderAdminChatThreads();
+      // refresh visible statuses softly
+      if (state.adminTab === 'chat' && !state.adminChat.activeThreadId && els.adminChatTitle) {
+        els.adminChatTitle.textContent = t('selectChat');
+        if (els.adminChatSub) els.adminChatSub.textContent = t('adminChatSub');
+      }
+    }
+    refreshChatQuickTexts();
+    // keep current modal/product dynamic content fresh
+    try {
+      if (typeof modalProduct !== 'undefined' && modalProduct && !els.productModal.classList.contains('hidden')) renderProductModal();
+    } catch (_) {}
+    try {
+      if (els.editorModal && !els.editorModal.classList.contains('hidden')) {
+        renderVariantEditor();
+        updateDiscountPreview();
+        // refresh editor title without resetting form values
+        const p = state.editingProductId ? productById(state.editingProductId) : null;
+        if (p) els.editorTitle.textContent = t('edit') + ' \u2014 ' + (p.name || t('productTitle'));
+        else els.editorTitle.textContent = t('newProduct');
+        if (els.productCategory) {
+          const opts = [
+            { value: '\u041e\u0434\u043d\u043e\u0440\u0430\u0437\u043a\u0438', key: 'category_disposable' },
+            { value: '\u0416\u0438\u0434\u043a\u043e\u0441\u0442\u0438', key: 'category_liquids' },
+            { value: 'POD-\u0441\u0438\u0441\u0442\u0435\u043c\u044b', key: 'category_pod' },
+            { value: '\u0416\u0435\u0432\u0430\u0442\u0435\u043b\u044c\u043d\u044b\u0439 \u0442\u0430\u0431\u0430\u043a', key: 'category_chew' },
+          ];
+          const current = els.productCategory.value;
+          els.productCategory.innerHTML = opts.map(o => '<option value="' + esc(o.value) + '">' + esc(t(o.key)) + '</option>').join('');
+          if (current) els.productCategory.value = current;
+        }
+      }
+    } catch (_) {}
+  }
+
+  function setLang(lang) {
+    state.lang = lang === 'en' ? 'en' : 'ru';
+    applyI18n();
+  }
+
+  function setTheme(theme) {
+    state.theme = theme === 'dark' ? 'dark' : 'light';
+    applyTheme();
+  }
+
+  function syncSettingsControls() {
+    document.querySelectorAll('input[name="appLang"]').forEach((inp) => {
+      inp.checked = inp.value === state.lang;
+    });
+    document.querySelectorAll('input[name="appTheme"]').forEach((inp) => {
+      inp.checked = inp.value === state.theme;
+    });
+  }
+
+  function openSettings() {
+    if (!els.settingsModal) return;
+    syncSettingsControls();
+    els.settingsModal.classList.remove('hidden');
+    els.settingsModal.setAttribute('aria-hidden', 'false');
+    syncTelegramBackButton();
+  }
+  function closeSettings() {
+    if (!els.settingsModal) return;
+    els.settingsModal.classList.add('hidden');
+    els.settingsModal.setAttribute('aria-hidden', 'true');
+    syncTelegramBackButton();
+  }
+
+  function updateDeliveryLabels() {
+    const label = document.getElementById('addressLabelText');
+    if (!label) return;
+    const type = getDeliveryType();
+    label.textContent = type === 'delivery' ? t('addressLabel') : t('pickupAddressLabel');
+    if (els.orderAddress) {
+      els.orderAddress.placeholder = type === 'delivery' ? t('addressPh') : t('pickupPh');
+    }
+  }
+
+  function refreshChatQuickTexts() {
+    document.querySelectorAll('[data-chat-quick-ru]').forEach((btn) => {
+      const ru = btn.getAttribute('data-chat-quick-ru') || '';
+      const en = btn.getAttribute('data-chat-quick-en') || ru;
+      const val = state.lang === 'en' ? en : ru;
+      btn.setAttribute('data-chat-quick', val);
+      // text is handled by data-i18n on element; keep in sync for safety
+    });
+  }
 
   function getTgUser() {
     try { return state.tg && state.tg.initDataUnsafe && state.tg.initDataUnsafe.user ? state.tg.initDataUnsafe.user : null; }
@@ -203,11 +848,18 @@
     return toInt(state.settings.service_fee, 0);
   }
 
-  function formatDate(iso) {
+  function formatTime(iso) {
     try {
       const d = new Date(iso);
-      return d.toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-    } catch (_) { return iso || ''; }
+      const now = new Date();
+      const sameDay = d.toDateString() === now.toDateString();
+      const yesterday = new Date(now); yesterday.setDate(now.getDate()-1);
+      const isYesterday = d.toDateString() === yesterday.toDateString();
+      const time = d.toLocaleTimeString(state.lang === 'en' ? 'en-US' : 'ru-RU', { hour:'2-digit', minute:'2-digit' });
+      if (sameDay) return time;
+      if (isYesterday) return t('yesterday') + ' ' + time;
+      return d.toLocaleString(state.lang === 'en' ? 'en-US' : 'ru-RU', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' });
+    } catch (_) { return ''; }
   }
   function shortId(id) {
     if (!id) return '';
@@ -255,12 +907,69 @@
     try {
       state.tg.ready();
       state.tg.expand();
-      // Apply theme hint (still keep our light design)
+      try {
+        if (state.tg.BackButton) {
+          state.tg.BackButton.onClick(handleTelegramBack);
+        }
+      } catch (_) {}
       document.body.classList.add('tg-webapp');
+      applyTelegramThemeColors();
     } catch (_) {}
   }
 
+  function applyTelegramThemeColors() {
+    if (!state.tg) return;
+    const dark = state.theme === 'dark';
+    const header = dark ? '#111418' : '#fcfcfc';
+    const bg = dark ? '#111418' : '#f6f6f6';
+    try { if (state.tg.setHeaderColor) state.tg.setHeaderColor(header); } catch (_) {}
+    try { if (state.tg.setBackgroundColor) state.tg.setBackgroundColor(bg); } catch (_) {}
+  }
+
+  function syncTelegramBackButton() {
+    if (!state.tg || !state.tg.BackButton) return;
+    try {
+      const chatOpen = els.chatModal && !els.chatModal.classList.contains('hidden');
+      const productOpen = els.productModal && !els.productModal.classList.contains('hidden');
+      const editorOpen = els.editorModal && !els.editorModal.classList.contains('hidden');
+      const settingsOpen = els.settingsModal && !els.settingsModal.classList.contains('hidden');
+      const view = getCurrentView();
+      const shouldShow = chatOpen || productOpen || editorOpen || settingsOpen || view === 'cartView' || view === 'checkoutView' || view === 'adminView' || view === 'successView';
+      if (shouldShow) state.tg.BackButton.show(); else state.tg.BackButton.hide();
+    } catch (_) {}
+  }
+
+  function handleTelegramBack() {
+    // close topmost modal first
+    if (els.settingsModal && !els.settingsModal.classList.contains('hidden')) { closeSettings(); return; }
+    if (els.chatModal && !els.chatModal.classList.contains('hidden')) { closeChat(); return; }
+    if (els.productModal && !els.productModal.classList.contains('hidden')) { closeProductModal(); return; }
+    if (els.editorModal && !els.editorModal.classList.contains('hidden')) { closeEditor(); return; }
+    const view = getCurrentView();
+    if (view === 'checkoutView') { goCart(); return; }
+    if (view === 'cartView') { goCatalog(); return; }
+    if (view === 'adminView') { goCatalog(); return; }
+    if (view === 'successView') { goCatalog(); return; }
+    try { if (state.tg && state.tg.BackButton) state.tg.BackButton.hide(); } catch(_) {}
+  }
+
+  function getCurrentView() {
+    const ids = ['catalogView','cartView','checkoutView','successView','adminView'];
+    for (const id of ids) { const el = els[id]; if (el && !el.classList.contains('hidden')) return id; }
+    return 'catalogView';
+  }
+
   // ---------- Age gate ----------
+  function renderAgeGateBlocked() {
+    const card = els.ageGate ? els.ageGate.querySelector('.age-card') : null;
+    if (!card) return;
+    card.innerHTML = `
+      <div class="age-badge">18+</div>
+      <h2>${esc(t('ageBlockedTitle'))}</h2>
+      <p>${esc(t('ageBlockedText'))}</p>
+    `;
+  }
+
   function initAgeGate() {
     const ok = localStorage.getItem(STORAGE_AGE_KEY) === '1';
     if (ok) {
@@ -273,12 +982,7 @@
       hide(els.ageGate);
     });
     els.ageNo.addEventListener('click', () => {
-      // Show a polite block message
-      els.ageGate.querySelector('.age-card').innerHTML = `
-        <div class="age-badge">18+</div>
-        <h2>Вход ограничен</h2>
-        <p>Магазин доступен только пользователям старше 18 лет.</p>
-      `;
+      renderAgeGateBlocked();
       try { if (state.tg) state.tg.close(); } catch (_) {}
     });
   }
@@ -293,6 +997,7 @@
       else el.classList.add('hidden');
     });
     window.scrollTo({ top: 0, behavior: 'instant' });
+    syncTelegramBackButton();
   }
   function goCatalog() { showView('catalogView'); }
   function goCart() { renderCart(); showView('cartView'); }
@@ -303,7 +1008,7 @@
   // ---------- Catalog ----------
   function renderTabs() {
     els.categoryTabs.innerHTML = CATEGORIES.map(cat => `
-      <button class="tab-btn ${cat === state.activeCategory ? 'active' : ''}" data-cat="${esc(cat)}">${esc(cat)}</button>
+      <button class="tab-btn ${cat === state.activeCategory ? 'active' : ''}" data-cat="${esc(cat)}">${esc(categoryLabel(cat))}</button>
     `).join('');
     els.categoryTabs.querySelectorAll('[data-cat]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -315,14 +1020,16 @@
   }
 
   function renderHeroNote() {
-    const note = document.getElementById('heroNote');
+    const note = els.heroNote || document.getElementById('heroNote');
     if (!note) return;
     const freeFrom = toInt(state.settings.free_from, 0);
     const fee = toInt(state.settings.delivery_fee, 0);
-    if (freeFrom > 0) {
-      note.textContent = `Доставка по Екатеринбургу · от ${freeFrom.toLocaleString('ru-RU')} ₽ бесплатно`;
+    if (freeFrom > 0 && fee > 0) {
+      note.textContent = t('heroNotePaid', { fee: fee.toLocaleString(state.lang === 'en' ? 'en-US' : 'ru-RU'), from: freeFrom.toLocaleString(state.lang === 'en' ? 'en-US' : 'ru-RU') });
+    } else if (freeFrom > 0) {
+      note.textContent = t('heroNoteFree', { from: freeFrom.toLocaleString(state.lang === 'en' ? 'en-US' : 'ru-RU') });
     } else {
-      note.textContent = `Доставка по Екатеринбургу · ${fee.toLocaleString('ru-RU')} ₽`;
+      note.textContent = t('heroNotePaidNoFree', { fee: fee.toLocaleString(state.lang === 'en' ? 'en-US' : 'ru-RU') });
     }
   }
 
@@ -335,13 +1042,13 @@
   function renderProducts() {
     const items = getVisibleProducts();
     if (!state.productsLoaded) {
-      setStatus(els.catalogStatus, 'Загружаем товары...');
+      setStatus(els.catalogStatus, t('loadingProducts'));
       show(els.catalogStatus);
       els.productsGrid.innerHTML = '';
       return;
     }
     if (items.length === 0) {
-      setStatus(els.catalogStatus, 'В этой категории пока нет товаров.');
+      setStatus(els.catalogStatus, t('emptyProducts'));
       show(els.catalogStatus);
       els.productsGrid.innerHTML = '';
       return;
@@ -383,10 +1090,10 @@
       ? `<img src="${esc(p.image_url)}" alt="${esc(p.name)}" loading="lazy" />`
       : `<div class="product-placeholder">${esc(p.name)}</div>`;
     const stockText = !available
-      ? `<div class="product-stock out">Нет в наличии</div>`
-      : (stock > 0 ? `<div class="product-stock">В наличии: ${stock}</div>` : `<div class="product-stock">В наличии</div>`);
+      ? `<div class="product-stock out">${esc(t('outOfStock'))}</div>`
+      : (stock > 0 ? `<div class="product-stock">${esc(t('inStock'))}: ${stock}</div>` : `<div class="product-stock">${esc(t('inStock'))}</div>`);
 
-    const btnLabel = !available ? 'Нет в наличии' : (hasVariants ? 'Выбрать' : (inCart ? 'В корзине' : 'Добавить в корзину'));
+    const btnLabel = !available ? t('outOfStock') : (hasVariants ? (state.lang === 'en' ? 'Choose' : 'Выбрать') : (inCart ? (state.lang === 'en' ? 'In cart' : 'В корзине') : t('add')));
     const btnClass = !available ? 'btn btn-add' : (hasVariants ? 'btn btn-add' : (inCart ? 'btn btn-add in-cart' : 'btn btn-add'));
     const btnAttrs = !available
       ? 'disabled'
@@ -405,8 +1112,8 @@
           <p class="product-desc">${esc(p.description || '')}</p>
           <div class="product-meta">
             <div class="product-price">
-              ${hasDiscount ? `<span class="price-old">${oldPrice.toLocaleString('ru-RU')} ${esc(state.settings.currency || '₽')}</span>` : ''}
-              <span class="price-current">${toInt(p.price, 0).toLocaleString('ru-RU')} <span class="currency">${esc(state.settings.currency || '₽')}</span></span>
+              ${hasDiscount ? `<span class="price-old">${oldPrice.toLocaleString(state.lang === 'en' ? 'en-US' : 'ru-RU')} ${esc(state.settings.currency || '₽')}</span>` : ''}
+              <span class="price-current">${toInt(p.price, 0).toLocaleString(state.lang === 'en' ? 'en-US' : 'ru-RU')} <span class="currency">${esc(state.settings.currency || '₽')}</span></span>
             </div>
             ${stockText}
             <button class="${btnClass}" ${btnAttrs}>${esc(btnLabel)}</button>
@@ -430,11 +1137,13 @@
     renderProductModal();
     show(els.productModal);
     document.body.style.overflow = 'hidden';
+    syncTelegramBackButton();
   }
   function closeProductModal() {
     hide(els.productModal);
     document.body.style.overflow = '';
     modalProduct = null;
+    syncTelegramBackButton();
   }
 
   function renderProductModal() {
@@ -451,20 +1160,20 @@
 
     const variantBlock = hasVariants ? `
       <div class="variant-block">
-        <span class="variant-label">Вкус / вариант</span>
+        <span class="variant-label">${esc(t('variantsTitle'))}</span>
         <div class="variant-options">
           ${vars.map(v => {
             const out = !(v.in_stock && toInt(v.stock_qty,0) > 0);
             const active = String(v.id) === String(modalVariantId);
-            return `<button type="button" class="variant-chip ${active ? 'active' : ''} ${out ? 'out' : ''}" data-variant-id="${esc(v.id)}" ${out ? 'title="Нет в наличии"' : ''}>${esc(v.name)}</button>`;
+            return `<button type="button" class="variant-chip ${active ? 'active' : ''} ${out ? 'out' : ''}" data-variant-id="${esc(v.id)}" ${out ? `title="${esc(t('outOfStock'))}"` : ''}>${esc(v.name)}</button>`;
           }).join('')}
         </div>
       </div>
     ` : '';
 
     const stockLine = !available
-      ? `<p class="product-stock out">Нет в наличии</p>`
-      : `<p class="product-stock">В наличии: ${stock}</p>`;
+      ? `<p class="product-stock out">${esc(t('outOfStock'))}</p>`
+      : `<p class="product-stock">${esc(t('inStock'))}: ${stock}</p>`;
     const oldPrice = toInt(p.old_price, 0);
     const hasDiscount = oldPrice > 0 && oldPrice > toInt(p.price, 0);
 
@@ -472,11 +1181,11 @@
       <div class="detail">
         <div class="detail-media">${img}</div>
         <div class="detail-info">
-          <div class="detail-category">${esc(p.category)}</div>
+          <div class="detail-category">${esc(categoryLabel(p.category))}</div>
           <h2 class="detail-name">${esc(p.name)}</h2>
-          <p class="detail-desc">${esc(p.description || 'Без описания')}</p>
+          <p class="detail-desc">${esc(p.description || t('noDesc'))}</p>
           <div class="detail-price">
-            ${hasDiscount ? `<span class="price-old">${oldPrice.toLocaleString('ru-RU')} ${esc(state.settings.currency || '₽')}</span>` : ''}
+            ${hasDiscount ? `<span class="price-old">${oldPrice.toLocaleString(state.lang === 'en' ? 'en-US' : 'ru-RU')} ${esc(state.settings.currency || '₽')}</span>` : ''}
             <span class="price-current">${money(p.price)}</span>
           </div>
           ${variantBlock}
@@ -488,7 +1197,7 @@
               <button type="button" class="qty-btn" id="modalQtyPlus">+</button>
             </div>
             <button type="button" class="btn btn-primary btn-full" id="modalAddBtn" ${!available ? 'disabled' : ''}>
-              ${available ? 'Добавить в корзину' : 'Нет в наличии'}
+              ${available ? esc(t('add')) : esc(t('outOfStock'))}
             </button>
           </div>
         </div>
@@ -538,12 +1247,12 @@
     let variantName = null;
     if (vars.length > 0) {
       const v = vars.find(x => String(x.id) === String(variantId));
-      if (!v) { toast('Выберите вкус/вариант', true); return; }
-      if (!(v.in_stock && toInt(v.stock_qty,0) > 0)) { toast('Этот вариант закончился', true); return; }
+      if (!v) { toast(t('selectVariant'), true); return; }
+      if (!(v.in_stock && toInt(v.stock_qty,0) > 0)) { toast(t('variantUnavailable'), true); return; }
       variantId = v.id;
       variantName = v.name;
     } else {
-      if (!productIsAvailable(p)) { toast('Товара нет в наличии', true); return; }
+      if (!productIsAvailable(p)) { toast(t('outOfStock'), true); return; }
       variantId = null;
       variantName = null;
     }
@@ -573,7 +1282,8 @@
     saveCart();
     syncCartBadge();
     renderProducts();
-    toast('Добавлено в корзину');
+    tgHaptic('impact', 'light');
+    toast(t('addedToCart'));
   }
 
   function setCartQty(key, qty) {
@@ -611,9 +1321,9 @@
     if (state.cart.length === 0) {
       els.cartItems.innerHTML = `
         <div class="empty-state">
-          <h3>Корзина пустая</h3>
-          <p>Добавьте товары из каталога, чтобы оформить заказ.</p>
-          <button class="btn btn-primary" id="emptyCartToCatalog">Перейти в каталог</button>
+          <h3>${esc(t('cartEmpty'))}</h3>
+          <p>${esc(t('cartEmptyHint'))}</p>
+          <button class="btn btn-primary" id="emptyCartToCatalog">${esc(t('goToCatalog'))}</button>
         </div>
       `;
       els.cartSummary.innerHTML = '';
@@ -626,12 +1336,15 @@
       const img = item.image_url
         ? `<img class="cart-item-img" src="${esc(item.image_url)}" alt="${esc(item.name)}" />`
         : `<div class="cart-item-img placeholder">tide</div>`;
+      const variantLine = item.variant_name
+        ? `${esc(state.lang === 'en' ? 'Flavor' : 'Вкус')}: ${esc(item.variant_name)}`
+        : esc(categoryLabel(item.category || ''));
       return `
         <div class="cart-item">
           ${img}
           <div class="cart-item-main">
             <p class="cart-item-name">${esc(item.name)}</p>
-            ${item.variant_name ? `<p class="cart-item-variant">Вкус: ${esc(item.variant_name)}</p>` : `<p class="cart-item-variant">${esc(item.category || '')}</p>`}
+            <p class="cart-item-variant">${variantLine}</p>
             <div class="cart-item-price">${money(item.price)} × ${toInt(item.qty,1)}</div>
           </div>
           <div class="cart-item-controls">
@@ -640,7 +1353,7 @@
               <div class="qty-value">${toInt(item.qty,1)}</div>
               <button type="button" class="qty-btn" data-cart-inc="${esc(item.key)}">+</button>
             </div>
-            <button type="button" class="cart-item-remove" data-cart-remove="${esc(item.key)}">Удалить</button>
+            <button type="button" class="cart-item-remove" data-cart-remove="${esc(item.key)}">${esc(t('delete'))}</button>
           </div>
         </div>
       `;
@@ -671,17 +1384,19 @@
     const freeFrom = toInt(state.settings.free_from, 0);
     const note = freeFrom > 0
       ? (subtotal >= freeFrom
-          ? 'Доставка будет бесплатной.'
-          : `До бесплатной доставки не хватает ${money(freeFrom - subtotal)}.`)
-      : 'Стоимость доставки рассчитывается при оформлении.';
+          ? (state.lang === 'en' ? 'Delivery will be free.' : 'Доставка будет бесплатной.')
+          : (state.lang === 'en'
+              ? `Add ${money(freeFrom - subtotal)} more for free delivery.`
+              : `До бесплатной доставки не хватает ${money(freeFrom - subtotal)}.`))
+      : (state.lang === 'en' ? 'Delivery cost is calculated at checkout.' : 'Стоимость доставки рассчитывается при оформлении.');
 
     els.cartSummary.innerHTML = `
-      <div class="summary-row"><span>Товары</span><span>${money(subtotal)}</span></div>
-      <div class="summary-row"><span>Доставка по Екатеринбургу</span><span>${delivery === 0 ? 'Бесплатно' : money(delivery)}</span></div>
-      ${service > 0 ? `<div class="summary-row"><span>Сервисный сбор</span><span>${money(service)}</span></div>` : ''}
-      <div class="summary-row total"><span>Итого</span><span>${money(total)}</span></div>
-      <p class="summary-note">${esc(note)} Самовывоз — бесплатно.</p>
-      <button class="btn btn-primary btn-full" id="goCheckoutBtn">Перейти к оформлению</button>
+      <div class="summary-row"><span>${esc(t('subtotal'))}</span><span>${money(subtotal)}</span></div>
+      <div class="summary-row"><span>${esc(t('delivery'))}</span><span>${delivery === 0 ? esc(t('deliveryFree')) : money(delivery)}</span></div>
+      ${service > 0 ? `<div class="summary-row"><span>${esc(t('serviceFee'))}</span><span>${money(service)}</span></div>` : ''}
+      <div class="summary-row total"><span>${esc(t('total'))}</span><span>${money(total)}</span></div>
+      <p class="summary-note">${esc(note)} ${state.lang === 'en' ? 'Pickup is free.' : 'Самовывоз — бесплатно.'}</p>
+      <button class="btn btn-primary btn-full" id="goCheckoutBtn">${esc(t('checkout'))}</button>
     `;
     const go = $('goCheckoutBtn');
     if (go) go.addEventListener('click', () => {
@@ -711,6 +1426,7 @@
     const isDelivery = type === 'delivery';
     els.addressField.style.display = isDelivery ? '' : 'none';
     els.orderAddress.required = isDelivery;
+    updateDeliveryLabels();
   }
 
   function renderCheckoutTotals() {
@@ -723,53 +1439,60 @@
 
     let deliveryNote = '';
     if (deliveryType === 'pickup') {
-      deliveryNote = 'Самовывоз по Екатеринбургу (адрес уточним в чате).';
+      deliveryNote = state.lang === 'en' ? 'Pickup in Yekaterinburg (we will confirm details in chat).' : '\u0421\u0430\u043c\u043e\u0432\u044b\u0432\u043e\u0437 \u043f\u043e \u0415\u043a\u0430\u0442\u0435\u0440\u0438\u043d\u0431\u0443\u0440\u0433\u0443 (\u0430\u0434\u0440\u0435\u0441 \u0443\u0442\u043e\u0447\u043d\u0438\u043c \u0432 \u0447\u0430\u0442\u0435).';
     } else if (freeFrom > 0 && subtotal >= freeFrom) {
-      deliveryNote = 'Доставка бесплатная (сумма заказа от ' + money(freeFrom) + ').';
+      deliveryNote = state.lang === 'en'
+        ? ('Free delivery (order total from ' + money(freeFrom) + ').')
+        : ('\u0414\u043e\u0441\u0442\u0430\u0432\u043a\u0430 \u0431\u0435\u0441\u043f\u043b\u0430\u0442\u043d\u0430\u044f (\u0441\u0443\u043c\u043c\u0430 \u0437\u0430\u043a\u0430\u0437\u0430 \u043e\u0442 ' + money(freeFrom) + ').');
     } else if (freeFrom > 0) {
-      deliveryNote = `Доставка ${money(toInt(state.settings.delivery_fee,0))}. Бесплатно от ${money(freeFrom)}.`;
+      deliveryNote = state.lang === 'en'
+        ? ('Delivery ' + money(toInt(state.settings.delivery_fee,0)) + '. Free from ' + money(freeFrom) + '.')
+        : ('\u0414\u043e\u0441\u0442\u0430\u0432\u043a\u0430 ' + money(toInt(state.settings.delivery_fee,0)) + '. \u0411\u0435\u0441\u043f\u043b\u0430\u0442\u043d\u043e \u043e\u0442 ' + money(freeFrom) + '.');
     } else {
-      deliveryNote = `Доставка по Екатеринбургу: ${money(delivery)}.`;
+      deliveryNote = state.lang === 'en'
+        ? ('Delivery in Yekaterinburg: ' + money(delivery) + '.')
+        : ('\u0414\u043e\u0441\u0442\u0430\u0432\u043a\u0430 \u043f\u043e \u0415\u043a\u0430\u0442\u0435\u0440\u0438\u043d\u0431\u0443\u0440\u0433\u0443: ' + money(delivery) + '.');
     }
 
     els.checkoutTotals.innerHTML = `
-      <div class="summary-row"><span>Товары</span><span>${money(subtotal)}</span></div>
-      <div class="summary-row"><span>Доставка</span><span>${delivery === 0 ? 'Бесплатно' : money(delivery)}</span></div>
-      ${service > 0 ? `<div class="summary-row"><span>Сервисный сбор</span><span>${money(service)}</span></div>` : ''}
-      <div class="summary-row total"><span>Итого</span><span>${money(total)}</span></div>
+      <div class="summary-row"><span>${esc(t('subtotal'))}</span><span>${money(subtotal)}</span></div>
+      <div class="summary-row"><span>${esc(t('delivery'))}</span><span>${delivery === 0 ? esc(t('deliveryFree')) : money(delivery)}</span></div>
+      ${service > 0 ? `<div class="summary-row"><span>${esc(t('serviceFee'))}</span><span>${money(service)}</span></div>` : ''}
+      <div class="summary-row total"><span>${esc(t('toPay'))}</span><span>${money(total)}</span></div>
       <p class="summary-note" style="margin-bottom:0">${esc(deliveryNote)}</p>
     `;
   }
 
   function buildOrderMessage(order) {
+    const en = state.lang === 'en';
     const lines = [];
-    lines.push(`🛒 Заказ ${order.short_id} — ${CFG.SHOP_NAME || 'tide store'}`);
+    lines.push((en ? '\uD83D\uDED2 Order ' : '\uD83D\uDED2 \u0417\u0430\u043a\u0430\u0437 ') + order.short_id + ' \u2014 ' + (CFG.SHOP_NAME || 'tide store'));
     lines.push('');
-    lines.push('Состав:');
+    lines.push(en ? 'Items:' : '\u0421\u043e\u0441\u0442\u0430\u0432:');
     order.items.forEach((it, idx) => {
-      const variant = it.variant_name ? ` (${it.variant_name})` : '';
-      lines.push(`${idx + 1}. ${it.name}${variant} — ${it.qty} шт × ${it.price} ₽`);
+      const variant = it.variant_name ? ' (' + it.variant_name + ')' : '';
+      lines.push((idx + 1) + '. ' + it.name + variant + ' \u2014 ' + it.qty + (en ? ' pcs \u00d7 ' : ' \u0448\u0442 \u00d7 ') + it.price + ' \u20bd');
     });
     lines.push('');
-    lines.push(`Товары: ${order.subtotal} ₽`);
-    lines.push(`Доставка: ${order.delivery_fee === 0 ? 'бесплатно' : order.delivery_fee + ' ₽'}`);
-    if (toInt(order.service_fee,0) > 0) lines.push(`Сервисный сбор: ${order.service_fee} ₽`);
-    lines.push(`Итого: ${order.total} ₽`);
+    lines.push((en ? 'Items total: ' : '\u0422\u043e\u0432\u0430\u0440\u044b: ') + order.subtotal + ' \u20bd');
+    lines.push((en ? 'Delivery: ' : '\u0414\u043e\u0441\u0442\u0430\u0432\u043a\u0430: ') + (order.delivery_fee === 0 ? (en ? 'free' : '\u0431\u0435\u0441\u043f\u043b\u0430\u0442\u043d\u043e') : order.delivery_fee + ' \u20bd'));
+    if (toInt(order.service_fee,0) > 0) lines.push((en ? 'Service fee: ' : '\u0421\u0435\u0440\u0432\u0438\u0441\u043d\u044b\u0439 \u0441\u0431\u043e\u0440: ') + order.service_fee + ' \u20bd');
+    lines.push((en ? 'Total: ' : '\u0418\u0442\u043e\u0433\u043e: ') + order.total + ' \u20bd');
     lines.push('');
-    lines.push(`Получение: ${order.delivery_type === 'pickup' ? 'Самовывоз' : 'Доставка'}`);
-    lines.push(`Город: ${CFG.CITY || 'Екатеринбург'}`);
-    if (order.address) lines.push(`Адрес: ${order.address}`);
-    lines.push(`Имя: ${order.customer_name}`);
-    lines.push(`Телефон: ${order.customer_phone}`);
-    if (order.customer_username) lines.push(`Telegram: @${order.customer_username}`);
-    if (order.comment) lines.push(`Комментарий: ${order.comment}`);
+    lines.push((en ? 'Method: ' : '\u041f\u043e\u043b\u0443\u0447\u0435\u043d\u0438\u0435: ') + (order.delivery_type === 'pickup' ? (en ? 'Pickup' : '\u0421\u0430\u043c\u043e\u0432\u044b\u0432\u043e\u0437') : (en ? 'Delivery' : '\u0414\u043e\u0441\u0442\u0430\u0432\u043a\u0430')));
+    lines.push((en ? 'City: ' : '\u0413\u043e\u0440\u043e\u0434: ') + (CFG.CITY || (en ? 'Yekaterinburg' : '\u0415\u043a\u0430\u0442\u0435\u0440\u0438\u043d\u0431\u0443\u0440\u0433')));
+    if (order.address) lines.push((en ? 'Address: ' : '\u0410\u0434\u0440\u0435\u0441: ') + order.address);
+    lines.push((en ? 'Name: ' : '\u0418\u043c\u044f: ') + order.customer_name);
+    lines.push((en ? 'Phone: ' : '\u0422\u0435\u043b\u0435\u0444\u043e\u043d: ') + order.customer_phone);
+    if (order.customer_username) lines.push('Telegram: @' + order.customer_username);
+    if (order.comment) lines.push((en ? 'Comment: ' : '\u041a\u043e\u043c\u043c\u0435\u043d\u0442\u0430\u0440\u0438\u0439: ') + order.comment);
     return lines.join('\n');
   }
 
   async function submitOrder(e) {
     e.preventDefault();
     if (state.cart.length === 0) {
-      toast('Корзина пустая', true);
+      toast(t('cartEmptyToast'), true);
       return;
     }
 
@@ -779,9 +1502,9 @@
     const address = els.orderAddress.value.trim();
     const comment = els.orderComment.value.trim();
 
-    if (!name) { toast('Введите имя', true); return; }
-    if (!phone) { toast('Введите телефон', true); return; }
-    if (deliveryType === 'delivery' && !address) { toast('Введите адрес доставки', true); return; }
+    if (!name) { toast(t('nameRequired'), true); return; }
+    if (!phone) { toast(t('phoneRequired'), true); return; }
+    if (deliveryType === 'delivery' && !address) { toast(t('addressRequired'), true); return; }
 
     const subtotal = cartSubtotal();
     const deliveryFee = deliveryFeeFor(subtotal, deliveryType);
@@ -793,6 +1516,7 @@
       customer_name: name,
       customer_phone: phone,
       customer_username: tgUser && tgUser.username ? tgUser.username : '',
+      customer_tg_id: tgUser && tgUser.id ? Number(tgUser.id) : null,
       delivery_type: deliveryType,
       address: deliveryType === 'delivery' ? address : '',
       comment,
@@ -812,7 +1536,7 @@
     };
 
     els.submitOrderBtn.disabled = true;
-    els.submitOrderBtn.textContent = 'Оформляем...';
+    els.submitOrderBtn.textContent = t('placingOrder');
 
     try {
       let savedOrder = { ...orderPayload, id: uid(), created_at: new Date().toISOString() };
@@ -871,10 +1595,10 @@
 
     } catch (err) {
       console.error(err);
-      toast('Не удалось оформить заказ. Проверьте подключение.', true);
+      toast(t('orderSendError'), true);
     } finally {
       els.submitOrderBtn.disabled = false;
-      els.submitOrderBtn.textContent = 'Оформить заказ';
+      els.submitOrderBtn.textContent = t('placeOrder');
     }
   }
   // ---------- Data loading ----------
@@ -910,7 +1634,7 @@
       return;
     }
     try {
-      setStatus(els.catalogStatus, 'Загружаем товары...');
+      setStatus(els.catalogStatus, t('loadingProducts'));
       show(els.catalogStatus);
       const { data: products, error: pErr } = await sb
         .from('products')
@@ -939,7 +1663,7 @@
     } catch (e) {
       console.error('loadCatalog error', e);
       state.productsLoaded = true;
-      setStatus(els.catalogStatus, 'Не удалось загрузить товары. Проверьте настройки Supabase в config.js.');
+      setStatus(els.catalogStatus, t('noProductsFound'));
       show(els.catalogStatus);
     }
   }
@@ -998,17 +1722,347 @@
   }
 
   async function adminRpc(fnName, args = {}) {
-    if (!sb) throw new Error('Supabase не настроен');
+    if (!sb) throw new Error(state.lang==='en' ? 'Supabase is not configured' : 'Supabase \u043d\u0435 \u043d\u0430\u0441\u0442\u0440\u043e\u0435\u043d');
     const initData = getInitData();
-    if (!initData) throw new Error('Откройте мини-приложение из Telegram (нужна подпись Telegram).');
+    if (!initData) throw new Error(t('adminOpenFromTg'));
     const payload = { init_data: initData, ...args };
     const { data, error } = await sb.rpc(fnName, payload);
     if (error) throw error;
     return data;
   }
+
+  // ---------- Telegram helpers ----------
+  function tgHaptic(type, style) {
+    try {
+      if (!state.tg || !state.tg.HapticFeedback) return;
+      if (type === 'impact') state.tg.HapticFeedback.impactOccurred(style || 'light');
+      else if (type === 'notify') state.tg.HapticFeedback.notificationOccurred(style || 'success');
+      else if (type === 'selection') state.tg.HapticFeedback.selectionChanged();
+    } catch (_) {}
+  }
+  function tgMainButton(show, text, onClick) {
+    try {
+      if (!state.tg || !state.tg.MainButton) return;
+      const mb = state.tg.MainButton;
+      mb.offClick(tgMainButton._handler || (()=>{}));
+      if (show) {
+        tgMainButton._handler = onClick;
+        mb.setText(text || 'Продолжить');
+        mb.onClick(onClick);
+        mb.show();
+      } else {
+        mb.hide();
+      }
+    } catch (_) {}
+  }
+
+  // ---------- Chat (customer) ----------
+  function chatStorageKey() {
+    const uid = getTgUser()?.id;
+    return uid ? ('tide_chat_cache_' + uid) : 'tide_chat_cache_anon';
+  }
+  function loadChatCache() {
+    try { return JSON.parse(localStorage.getItem(chatStorageKey()) || '[]'); } catch (_) { return []; }
+  }
+  function saveChatCache(msgs) {
+    try { localStorage.setItem(chatStorageKey(), JSON.stringify((msgs || []).slice(-120))); } catch (_) {}
+  }
+  function renderChatMessages(msgs, container, mineSender) {
+    if (!container) return;
+    const list = Array.isArray(msgs) ? msgs : [];
+    if (list.length === 0) {
+      container.innerHTML = '<div class="chat-empty">' + esc(t('chatEmpty')) + '</div>';
+      return;
+    }
+    container.innerHTML = list.map(m => {
+      const mine = m.sender === mineSender;
+      const who = mine ? t('you') : (m.sender === 'admin' ? (CFG.SHOP_NAME || 'tide store') : t('client'));
+      const tm = m.created_at ? formatTime(m.created_at) : '';
+      return '<div class="chat-msg ' + (mine ? 'mine' : 'theirs') + '">' +
+        '<div class="chat-msg-text">' + esc(m.text || '') + '</div>' +
+        '<span class="chat-msg-meta">' + esc(who) + (tm ? ' \u00b7 ' + esc(tm) : '') + '</span>' +
+      '</div>';
+    }).join('');
+    container.scrollTop = container.scrollHeight;
+  }
+
+  function setChatBadge(count) {
+    const n = toInt(count, 0);
+    if (els.chatBadge) {
+      els.chatBadge.textContent = n > 99 ? '99+' : String(n);
+      els.chatBadge.classList.toggle('hidden', n <= 0);
+    }
+  }
+
+  async function syncChatBadge() {
+    if (!sb) return;
+    if ((state.chat.disabled)) return;
+    const initData = getInitData();
+    if (!initData) return;
+    try {
+      const thread = await sb.rpc('chat_get_my_thread', { init_data: initData }).then(r => { if (r.error) throw r.error; return r.data; });
+      setChatBadge(thread && thread.unread_for_customer ? thread.unread_for_customer : 0);
+      // cache thread id
+      if (thread && thread.tg_user_id) state.chat.threadId = thread.tg_user_id;
+    } catch (e) {
+      // If chat SQL isn't applied yet, stop noisy retries.
+      const msg = String((e && (e.message || e.error_description || e.details)) || e || '').toLowerCase();
+      if (msg.includes('chat_get_my_thread') || msg.includes('schema cache') || msg.includes('function') && msg.includes('does not exist')) {
+        state.chat.disabled = true;
+      }
+    }
+  }
+
+  async function loadMyChat(opts) {
+    const silent = !!(opts && opts.silent);
+    if (!els.chatMessages) return;
+    const initData = getInitData();
+    if (!initData) {
+      const local = loadChatCache();
+      state.chat.messages = local;
+      renderChatMessages(local, els.chatMessages, 'customer');
+      const note = els.chatMessages.querySelector('.chat-empty');
+      if (note) note.textContent = state.lang === 'en' ? 'Chat is available inside the Telegram Mini App. Message us on Telegram.' : '\u0427\u0430\u0442 \u0434\u043e\u0441\u0442\u0443\u043f\u0435\u043d \u0432\u043d\u0443\u0442\u0440\u0438 Telegram Mini App. \u041d\u0430\u043f\u0438\u0448\u0438\u0442\u0435 \u043d\u0430\u043c \u0432 Telegram.';
+      return;
+    }
+    if (!sb) {
+      renderChatMessages(loadChatCache(), els.chatMessages, 'customer');
+      return;
+    }
+    if (!silent) {
+      els.chatMessages.innerHTML = '<div class="chat-empty">' + esc(t('chatLoading')) + '</div>';
+    }
+    try {
+      const res = await sb.rpc('chat_list_messages', { init_data: initData, p_limit: 120 }).then(r => { if (r.error) throw r.error; return r.data; });
+      state.chat.disabled = false;
+      const msgs = (res && Array.isArray(res.messages)) ? res.messages : [];
+      const sig = msgs.length + ':' + (msgs[msgs.length-1]?.id || '') + ':' + (msgs[msgs.length-1]?.created_at || '');
+      if (sig !== state.chat.lastSig || !silent) {
+        state.chat.messages = msgs;
+        state.chat.lastSig = sig;
+        renderChatMessages(msgs, els.chatMessages, 'customer');
+        saveChatCache(msgs);
+      }
+      sb.rpc('chat_mark_read_customer', { init_data: initData }).then(r => { if (!r.error) setChatBadge(0); }).catch(()=>{});
+    } catch (e) {
+      console.error('chat load error', e);
+      const cached = loadChatCache();
+      if (cached.length) renderChatMessages(cached, els.chatMessages, 'customer');
+      else els.chatMessages.innerHTML = '<div class="chat-empty">' + esc(t('chatLoadError')) + '</div>';
+    }
+  }
+
+  async function sendMyChatMessage(text) {
+    const msg = String(text || '').trim();
+    if (!msg) return;
+    const initData = getInitData();
+    if (!initData) { toast(t('adminOpenFromTg'), true); return; }
+    if (!sb) { toast(t('adminSupabaseNotConnected'), true); return; }
+    if (state.chat.sending) return;
+    state.chat.sending = true;
+    if (els.chatSendBtn) { els.chatSendBtn.disabled = true; els.chatSendBtn.textContent = '...'; }
+    try {
+      const res = await sb.rpc('chat_send_customer_message', { init_data: initData, p_text: msg }).then(r => { if (r.error) throw r.error; return r.data; });
+      if (els.chatInput) els.chatInput.value = '';
+      tgHaptic('impact', 'light');
+      state.chat.messages = (state.chat.messages || []).concat([{ id: res?.id || uid(), sender: 'customer', text: msg, created_at: res?.created_at || new Date().toISOString() }]);
+      state.chat.lastSig = '';
+      renderChatMessages(state.chat.messages, els.chatMessages, 'customer');
+      saveChatCache(state.chat.messages);
+      await loadMyChat({ silent: true });
+    } catch (e) {
+      console.error('chat send error', e);
+      toast(t('chatSendError'), true);
+    } finally {
+      state.chat.sending = false;
+      if (els.chatSendBtn) { els.chatSendBtn.disabled = false; els.chatSendBtn.textContent = t('send'); }
+    }
+  }
+
+  function openChat(prefill) {
+    if (!els.chatModal) return;
+    els.chatModal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+    if (els.chatTgLink) {
+      const username = (state.settings.order_username || CFG.ORDER_USERNAME || 'snaketether').replace(/^@/,'');
+      els.chatTgLink.href = 'https://t.me/' + encodeURIComponent(username);
+      els.chatTgLink.textContent = '@' + username;
+    }
+    if (prefill && els.chatInput && !els.chatInput.value) {
+      els.chatInput.value = prefill;
+    }
+    loadMyChat();
+    startChatPolling();
+    syncTelegramBackButton();
+  }
+  function closeChat() {
+    if (!els.chatModal) return;
+    els.chatModal.classList.add('hidden');
+    document.body.style.overflow = '';
+    syncTelegramBackButton();
+    // keep polling running (admin chat may be open) but refresh badge now
+    syncChatBadge();
+  }
+  function startChatPolling() {
+    stopChatPolling();
+    state.chat.poll = setInterval(() => {
+      const chatOpen = els.chatModal && !els.chatModal.classList.contains('hidden');
+      const adminChatOpen = state.adminTab === 'chat' && !els.adminView.classList.contains('hidden');
+      if (chatOpen) loadMyChat({ silent: true });
+      if (adminChatOpen) { loadAdminChatThreads({ silent: true }); if (state.adminChat.activeThreadId) loadAdminChatMessages(state.adminChat.activeThreadId, { silent: true }); }
+      if (!chatOpen && !adminChatOpen) syncChatBadge();
+    }, 6000);
+  }
+  function stopChatPolling() {
+    if (state.chat.poll) { clearInterval(state.chat.poll); state.chat.poll = null; }
+  }
+
+  // ---------- Admin chat ----------
+  function renderAdminChatThreads() {
+    if (!els.adminChatThreads) return;
+    const list = state.adminChat.threads || [];
+    if (!list.length) {
+      els.adminChatThreads.innerHTML = '<div class="chat-empty">' + esc(t('adminChatsEmpty')) + '</div>';
+      return;
+    }
+    els.adminChatThreads.innerHTML = list.map(th => {
+      const name = [th.first_name, th.last_name].filter(Boolean).join(' ') || (th.tg_username ? '@'+th.tg_username : t('client'));
+      const uname = th.tg_username ? '@' + th.tg_username : (th.tg_user_id ? 'ID ' + th.tg_user_id : '');
+      const active = String(state.adminChat.activeThreadId) === String(th.tg_user_id);
+      const unread = toInt(th.unread_for_admin, 0);
+      const preview = (th.last_message || '').slice(0, 60);
+      const time = th.last_message_at ? formatTime(th.last_message_at) : '';
+      return '<button type="button" class="chat-thread-item ' + (active ? 'active' : '') + '" data-chat-thread="' + esc(String(th.tg_user_id)) + '">' +
+        '<div class="chat-thread-top">' +
+          '<div class="chat-thread-name">' + esc(name) + '</div>' +
+          '<div style="display:flex;align-items:center;gap:6px;">' + (unread>0 ? '<span class="chat-thread-unread">' + unread + '</span>' : '') + '<span class="chat-thread-time">' + esc(time) + '</span></div>' +
+        '</div>' +
+        '<div class="chat-thread-preview">' + esc(uname ? uname + (preview ? ' \u00b7 ' + preview : '') : (preview || t('noMessagesYet'))) + '</div>' +
+      '</button>';
+    }).join('');
+    els.adminChatThreads.querySelectorAll('[data-chat-thread]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-chat-thread');
+        state.adminChat.activeThreadId = id;
+        renderAdminChatThreads();
+        loadAdminChatMessages(id);
+      });
+    });
+  }
+
+  async function loadAdminChatThreads(opts) {
+    const silent = !!(opts && opts.silent);
+    if (!sb) { if (els.adminChatsStatus) els.adminChatsStatus.textContent = t('adminSupabaseNotConnected'); return; }
+    if (!silent && els.adminChatsStatus) els.adminChatsStatus.textContent = state.lang === 'en' ? 'Loading chats...' : '\u0417\u0430\u0433\u0440\u0443\u0437\u043a\u0430 \u0447\u0430\u0442\u043e\u0432...';
+    try {
+      const rows = await adminRpc('admin_list_chat_threads');
+      state.adminChat.threads = Array.isArray(rows) ? rows : [];
+      renderAdminChatThreads();
+      const totalUnread = state.adminChat.threads.reduce((n,th)=>n + toInt(th.unread_for_admin,0), 0);
+      if (els.adminChatBadge) { els.adminChatBadge.textContent = totalUnread > 99 ? '99+' : String(totalUnread); els.adminChatBadge.classList.toggle('hidden', totalUnread <= 0); }
+      if (els.adminChatsStatus) {
+        els.adminChatsStatus.textContent = state.adminChat.threads.length
+          ? ((state.lang === 'en' ? 'Chats: ' : '\u0427\u0430\u0442\u043e\u0432: ') + state.adminChat.threads.length)
+          : t('adminChatsEmpty');
+      }
+      if (state.adminChat.activeThreadId) {
+        const exists = state.adminChat.threads.some(th => String(th.tg_user_id) === String(state.adminChat.activeThreadId));
+        if (!exists) { state.adminChat.activeThreadId = null; if (els.adminChatMessages) els.adminChatMessages.innerHTML = '<div class="chat-empty">' + esc(t('chatNotSelected')) + '</div>'; }
+      }
+    } catch (e) {
+      console.error('admin chat threads error', e);
+      if (els.adminChatsStatus) els.adminChatsStatus.textContent = t('adminChatsLoadError');
+    }
+  }
+
+  async function loadAdminChatMessages(threadId, opts) {
+    const silent = !!(opts && opts.silent);
+    if (!threadId || !sb) return;
+    const th = (state.adminChat.threads || []).find(x => String(x.tg_user_id) === String(threadId));
+    if (th) {
+      const name = [th.first_name, th.last_name].filter(Boolean).join(' ') || (th.tg_username ? '@'+th.tg_username : t('client'));
+      if (els.adminChatTitle) els.adminChatTitle.textContent = name;
+      if (els.adminChatSub) els.adminChatSub.textContent = (th.tg_username ? '@'+th.tg_username + ' \u00b7 ' : '') + 'ID ' + th.tg_user_id;
+      if (els.adminChatOpenTg) {
+        if (th.tg_username) { els.adminChatOpenTg.href = 'https://t.me/' + encodeURIComponent(th.tg_username); els.adminChatOpenTg.classList.remove('hidden'); }
+        else { els.adminChatOpenTg.classList.add('hidden'); }
+      }
+    }
+    if (!silent && els.adminChatMessages) els.adminChatMessages.innerHTML = '<div class="chat-empty">' + esc(t('chatLoading')) + '</div>';
+    try {
+      const res = await adminRpc('admin_list_chat_messages', { p_thread_id: Number(threadId), p_limit: 200 });
+      const msgs = (res && Array.isArray(res.messages)) ? res.messages : (Array.isArray(res) ? res : []);
+      state.adminChat.messages = msgs;
+      if (els.adminChatMessages) {
+        if (!msgs.length) {
+          els.adminChatMessages.innerHTML = '<div class="chat-empty">' + esc(t('noMessagesYet')) + '</div>';
+        } else {
+          els.adminChatMessages.innerHTML = msgs.map(m => {
+            const mine = m.sender === 'admin';
+            const who = mine ? t('you') : t('client');
+            const tstr = m.created_at ? formatTime(m.created_at) : '';
+            return '<div class="chat-msg ' + (mine ? 'mine' : 'theirs') + '">' +
+              '<div class="chat-msg-text">' + esc(m.text || '') + '</div>' +
+            '<span class="chat-msg-meta">' + esc(who) + (tstr ? ' \u00b7 ' + esc(tstr) : '') + '</span>' +
+            '</div>';
+          }).join('');
+          els.adminChatMessages.scrollTop = els.adminChatMessages.scrollHeight;
+        }
+      }
+      adminRpc('admin_mark_chat_read', { p_thread_id: Number(threadId) }).then(() => {
+        const thr = (state.adminChat.threads||[]).find(x => String(x.tg_user_id) === String(threadId));
+        if (thr) thr.unread_for_admin = 0;
+        renderAdminChatThreads();
+        const totalUnread = (state.adminChat.threads||[]).reduce((n,tt)=>n + toInt(tt.unread_for_admin,0), 0);
+        if (els.adminChatBadge) { els.adminChatBadge.textContent = totalUnread > 99 ? '99+' : String(totalUnread); els.adminChatBadge.classList.toggle('hidden', totalUnread <= 0); }
+      }).catch(()=>{});
+    } catch (e) {
+      console.error('admin chat messages error', e);
+      if (els.adminChatMessages) els.adminChatMessages.innerHTML = '<div class="chat-empty">' + esc(t('chatLoadError')) + '</div>';
+    }
+  }
+
+  async function sendAdminChatMessage() {
+    const threadId = state.adminChat.activeThreadId;
+    const text = (els.adminChatInput?.value || '').trim();
+    if (!threadId) { toast(t('selectChatHint'), true); return; }
+    if (!text) return;
+    if (state.adminChat.sending) return;
+    state.adminChat.sending = true;
+    if (els.adminChatSendBtn) { els.adminChatSendBtn.disabled = true; els.adminChatSendBtn.textContent = '...'; }
+    try {
+      await adminRpc('admin_send_chat_message', { p_thread_id: Number(threadId), p_text: text });
+      if (els.adminChatInput) els.adminChatInput.value = '';
+      tgHaptic('impact', 'light');
+      await loadAdminChatMessages(threadId, { silent: true });
+      await loadAdminChatThreads({ silent: true });
+    } catch (e) {
+      console.error('admin chat send error', e);
+      toast(t('chatSendError'), true);
+    } finally {
+      state.adminChat.sending = false;
+      if (els.adminChatSendBtn) { els.adminChatSendBtn.disabled = false; els.adminChatSendBtn.textContent = t('send'); }
+    }
+  }
+
+  function openAdminChatForUser(tgUserId, nameHint) {
+    if (!tgUserId) { toast('У этого клиента нет Telegram ID для чата.', true); return; }
+    state.adminTab = 'chat';
+    state.adminChat.activeThreadId = String(tgUserId);
+    showView('adminView');
+    renderAdmin();
+    // ensure thread appears even if not loaded yet
+    const exists = (state.adminChat.threads||[]).some(t => String(t.tg_user_id) === String(tgUserId));
+    if (!exists) {
+      state.adminChat.threads = [{ tg_user_id: Number(tgUserId), tg_username: '', first_name: nameHint || 'Клиент', last_name: '', last_message: '', last_message_at: new Date().toISOString(), last_sender: '', unread_for_admin: 0 }].concat(state.adminChat.threads||[]);
+      renderAdminChatThreads();
+    }
+    loadAdminChatMessages(tgUserId);
+  }
+
   // ---------- Admin: Orders ----------
   async function loadOrders() {
-    setStatus(els.ordersStatus, 'Загрузка заказов...');
+    setStatus(els.ordersStatus, t('loadingOrders'));
     els.ordersList.innerHTML = '';
     if (!sb) {
       const local = JSON.parse(localStorage.getItem('tide_local_orders') || '[]');
@@ -1021,7 +2075,6 @@
       try {
         orders = await adminRpc('admin_list_orders', { p_archived: !!state.ordersArchived });
       } catch (e) {
-        // fallback for old RPC signature
         orders = await adminRpc('admin_list_orders');
         orders = (Array.isArray(orders) ? orders : []).filter(o => !!o.archived === !!state.ordersArchived);
       }
@@ -1029,18 +2082,18 @@
       renderOrders();
     } catch (e) {
       console.error(e);
-      setStatus(els.ordersStatus, 'Не удалось загрузить заказы. Выполните в Supabase SQL файл supabase-orders-archive.sql (архив + списание остатков).');
+      setStatus(els.ordersStatus, t('loadError'));
     }
   }
 
   function renderOrders() {
     const list = state.orders || [];
     if (list.length === 0) {
-      setStatus(els.ordersStatus, state.ordersArchived ? 'В архиве пока пусто.' : 'Активных заказов нет.');
+      setStatus(els.ordersStatus, state.ordersArchived ? t('noArchivedOrders') : t('noActiveOrders'));
       els.ordersList.innerHTML = '';
       return;
     }
-    setStatus(els.ordersStatus, (state.ordersArchived ? 'Архив' : 'Активные') + ': ' + list.length);
+    setStatus(els.ordersStatus, (state.ordersArchived ? t('archivedOrdersCount') : t('activeOrdersCount')).replace('{n}', String(list.length)));
     els.ordersList.innerHTML = list.map(o => orderCardHTML(o)).join('');
     els.ordersList.querySelectorAll('[data-order-status]').forEach(sel => {
       sel.addEventListener('change', async () => {
@@ -1049,13 +2102,13 @@
         sel.disabled = true;
         try {
           await adminRpc('admin_update_order_status', { p_order_id: id, p_status: status });
-          toast(status === 'done' ? 'Статус обновлён, остатки пересчитаны' : 'Статус обновлён');
+          toast(state.lang==='en'?'Status updated':'\u0421\u0442\u0430\u0442\u0443\u0441 \u043e\u0431\u043d\u043e\u0432\u043b\u0451\u043d');
           await loadOrders();
           if (state.adminTab === 'products') await loadAdminProducts();
           await loadCatalog();
         } catch (e) {
           console.error(e);
-          toast('Не удалось обновить статус: ' + ((e && e.message) || 'ошибка'), true);
+          toast((state.lang==='en'?'Could not update status: ':'\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u043e\u0431\u043d\u043e\u0432\u0438\u0442\u044c \u0441\u0442\u0430\u0442\u0443\u0441: ') + ((e && e.message) || ''), true);
           sel.disabled = false;
           await loadOrders();
         }
@@ -1068,15 +2121,21 @@
         if (!o) return;
         const msg = buildOrderMessage({ ...o, short_id: shortId(o.id) });
         await copyText(msg);
-        toast('Текст заказа скопирован');
+        tgHaptic('notify', 'success');
+        toast(t('copyDone'));
       });
     });
-    els.ordersList.querySelectorAll('[data-order-open-chat]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const username = btn.getAttribute('data-order-open-chat');
-        if (!username) { toast('У клиента нет username', true); return; }
-        const url = `https://t.me/${encodeURIComponent(username)}`;
-        openLink(url);
+    els.ordersList.querySelectorAll('[data-order-chat]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const tgId = btn.getAttribute('data-order-chat');
+        const name = btn.getAttribute('data-order-chat-name') || '';
+        const username = btn.getAttribute('data-order-chat-username') || '';
+        if (tgId) {
+          openAdminChatForUser(tgId, name);
+          return;
+        }
+        if (username) { openLink('https://t.me/' + encodeURIComponent(username)); return; }
+        toast(t('chatNoTg'), true);
       });
     });
 
@@ -1087,11 +2146,11 @@
         btn.disabled = true;
         try {
           await adminRpc('admin_set_order_archived', { p_order_id: id, p_archived: archived });
-          toast(archived ? 'Заказ перенесён в архив' : 'Заказ возвращён из архива');
+          toast(archived ? (state.lang==='en'?'Order archived':'\u0417\u0430\u043a\u0430\u0437 \u043f\u0435\u0440\u0435\u043d\u0435\u0441\u0451\u043d \u0432 \u0430\u0440\u0445\u0438\u0432') : (state.lang==='en'?'Order restored':'\u0417\u0430\u043a\u0430\u0437 \u0432\u043e\u0437\u0432\u0440\u0430\u0449\u0451\u043d \u0438\u0437 \u0430\u0440\u0445\u0438\u0432\u0430'));
           await loadOrders();
         } catch (e) {
           console.error(e);
-          toast('Не удалось изменить архив: ' + ((e && e.message) || 'Выполните SQL supabase-orders-archive.sql'), true);
+          toast((state.lang==='en'?'Could not update archive: ':'\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u0438\u0437\u043c\u0435\u043d\u0438\u0442\u044c \u0430\u0440\u0445\u0438\u0432: ') + ((e && e.message) || ''), true);
           btn.disabled = false;
         }
       });
@@ -1101,35 +2160,35 @@
   function orderCardHTML(o) {
     const items = Array.isArray(o.items) ? o.items : [];
     const status = o.status || 'new';
-    const statusLabel = status === 'new' ? 'Новый' : status === 'done' ? 'Выполнен' : status === 'canceled' ? 'Отменён' : status;
+    const statusLabel = status === 'new' ? t('statusNew') : status === 'done' ? t('statusDone') : status === 'canceled' ? t('statusCanceled') : status;
     const customerUsername = (o.customer_username || '').replace(/^@/, '');
     const itemsHTML = items.map(it => {
-      const v = it.variant_name ? ` (${esc(it.variant_name)})` : '';
-      return `<li>${esc(it.name)}${v} — ${toInt(it.qty,0)} шт × ${money(it.price)}</li>`;
+      const v = it.variant_name ? ' (' + esc(it.variant_name) + ')' : '';
+      return '<li>' + esc(it.name) + v + ' \u2014 ' + toInt(it.qty,0) + ' ' + esc(t('pcs')) + ' \u00d7 ' + money(it.price) + '</li>';
     }).join('');
 
     return `
       <article class="order-card">
         <div class="order-top">
           <div>
-            <p class="order-id">Заказ #${esc(shortId(o.id))}</p>
+            <p class="order-id">${esc(t('orderNumber').replace('{n}', shortId(o.id)))}</p>
             <div class="order-date">${esc(formatDate(o.created_at))}</div>
           </div>
           <span class="order-status ${esc(status)}">${esc(statusLabel)}</span>
         </div>
         <div class="order-grid">
           <div class="order-block">
-            <h4>Состав</h4>
-            <ul class="order-lines">${itemsHTML || '<li>—</li>'}</ul>
+            <h4>${esc(state.lang === 'en' ? 'Items' : '\u0421\u043e\u0441\u0442\u0430\u0432')}</h4>
+            <ul class="order-lines">${itemsHTML || '<li>\u2014</li>'}</ul>
           </div>
           <div class="order-block">
-            <h4>Клиент</h4>
+            <h4>${esc(t('client'))}</h4>
             <div class="order-customer">
-              <div><strong>${esc(o.customer_name || '—')}</strong></div>
-              <div>${esc(o.customer_phone || '—')}</div>
-              <div>${o.delivery_type === 'pickup' ? 'Самовывоз' : 'Доставка'}${o.address ? `, ${esc(o.address)}` : ''}</div>
-              ${customerUsername ? `<div>@${esc(customerUsername)}</div>` : `<div class="muted">Username не указан</div>`}
-              ${o.comment ? `<div class="muted">Комментарий: ${esc(o.comment)}</div>` : ''}
+              <div><strong>${esc(o.customer_name || '\u2014')}</strong></div>
+              <div>${esc(o.customer_phone || '\u2014')}</div>
+              <div>${o.delivery_type === 'pickup' ? esc(t('pickup')) : esc(t('delivery'))}${o.address ? ', ' + esc(o.address) : ''}</div>
+              ${customerUsername ? '<div>@' + esc(customerUsername) + '</div>' : '<div class="muted">' + esc(state.lang === 'en' ? 'No username' : 'Username \u043d\u0435 \u0443\u043a\u0430\u0437\u0430\u043d') + '</div>'}
+              ${o.comment ? '<div class="muted">' + esc(state.lang === 'en' ? 'Comment: ' : '\u041a\u043e\u043c\u043c\u0435\u043d\u0442\u0430\u0440\u0438\u0439: ') + esc(o.comment) + '</div>' : ''}
             </div>
           </div>
         </div>
@@ -1137,13 +2196,14 @@
           <div class="order-total-sum">${money(o.total)}</div>
           <div class="order-actions">
             <select data-order-status="${esc(o.id)}">
-              <option value="new" ${status === 'new' ? 'selected' : ''}>Новый</option>
-              <option value="done" ${status === 'done' ? 'selected' : ''}>Выполнен</option>
-              <option value="canceled" ${status === 'canceled' ? 'selected' : ''}>Отменён</option>
+              <option value="new" ${status === 'new' ? 'selected' : ''}>${esc(t('statusNew'))}</option>
+              <option value="done" ${status === 'done' ? 'selected' : ''}>${esc(t('statusDone'))}</option>
+              <option value="canceled" ${status === 'canceled' ? 'selected' : ''}>${esc(t('statusCanceled'))}</option>
             </select>
-            <button class="btn btn-ghost btn-small" data-order-copy="${esc(o.id)}">Скопировать</button>
-            <button class="btn btn-ghost btn-small" data-order-open-chat="${esc(customerUsername)}" ${!customerUsername ? 'disabled' : ''}>Написать клиенту</button>
-            <button class="btn btn-ghost btn-small" data-order-archive="${esc(o.id)}" data-archived="${state.ordersArchived ? '0' : '1'}">${state.ordersArchived ? 'Вернуть из архива' : 'В архив'}</button>
+            <button class="btn btn-ghost btn-small" data-order-copy="${esc(o.id)}">${esc(state.lang==='en'?'Copy':'\u0421\u043a\u043e\u043f\u0438\u0440\u043e\u0432\u0430\u0442\u044c')}</button>
+            <button class="btn btn-ghost btn-small" data-order-chat="${esc(o.customer_tg_id || '')}" data-order-chat-name="${esc(o.customer_name || '')}" data-order-chat-username="${esc(customerUsername)}">${esc(t('orderActionOpenChat'))}</button>
+            <a class="btn btn-ghost btn-small ${!customerUsername ? 'disabled-link' : ''}" ${customerUsername ? 'href="https://t.me/' + encodeURIComponent(customerUsername) + '" target="_blank" rel="noopener"' : 'href="#" tabindex="-1" aria-disabled="true"'}>Telegram</a>
+            <button class="btn btn-ghost btn-small" data-order-archive="${esc(o.id)}" data-archived="${state.ordersArchived ? '0' : '1'}">${state.ordersArchived ? esc(state.lang==='en'?'Restore':'\u0412\u0435\u0440\u043d\u0443\u0442\u044c \u0438\u0437 \u0430\u0440\u0445\u0438\u0432\u0430') : esc(state.lang==='en'?'Archive':'\u0412 \u0430\u0440\u0445\u0438\u0432')}</button>
           </div>
         </div>
       </article>
@@ -1152,7 +2212,7 @@
 
   // ---------- Admin: Products ----------
   async function loadAdminProducts() {
-    setStatus(els.adminProductsStatus, 'Загрузка товаров...');
+    setStatus(els.adminProductsStatus, t('loadingProducts'));
     els.adminProductsList.innerHTML = '';
     // Use already loaded catalog if present, but refresh from server for admin
     if (!sb) {
@@ -1164,7 +2224,7 @@
       renderAdminProducts();
     } catch (e) {
       console.error(e);
-      setStatus(els.adminProductsStatus, 'Не удалось загрузить товары.');
+      setStatus(els.adminProductsStatus, t('noProductsFound'));
     }
   }
 
@@ -1178,35 +2238,37 @@
     });
 
     if (list.length === 0) {
-      setStatus(els.adminProductsStatus, 'Товаров пока нет.');
+      setStatus(els.adminProductsStatus, t('emptyProducts'));
       els.adminProductsList.innerHTML = '';
       return;
     }
-    setStatus(els.adminProductsStatus, `Товаров: ${list.length}`);
+    setStatus(els.adminProductsStatus, (state.lang==='en' ? 'Products: ' : '\u0422\u043e\u0432\u0430\u0440\u043e\u0432: ') + list.length);
     els.adminProductsList.innerHTML = list.map(p => {
       const vars = activeVariantsFor(p.id);
       const stock = vars.length > 0
-        ? vars.reduce((s,v)=>s+toInt(v.stock_qty,0),0)
+        ? vars.reduce((s2,v)=>s2+toInt(v.stock_qty,0),0)
         : toInt(p.stock_qty,0);
-      const stockLabel = vars.length > 0 ? `Остаток: ${stock} (${vars.length} вкусов)` : `Остаток: ${stock}`;
+      const stockLabel = vars.length > 0
+        ? ((state.lang==='en' ? 'Stock: ' : '\u041e\u0441\u0442\u0430\u0442\u043e\u043a: ') + stock + ' (' + vars.length + (state.lang==='en' ? ' variants)' : ' \u0432\u043a\u0443\u0441\u043e\u0432)'))
+        : ((state.lang==='en' ? 'Stock: ' : '\u041e\u0441\u0442\u0430\u0442\u043e\u043a: ') + stock);
       const img = p.image_url
-        ? `<img class="admin-product-thumb" src="${esc(p.image_url)}" alt="">`
-        : `<div class="admin-product-thumb placeholder">фото</div>`;
+        ? '<img class="admin-product-thumb" src="' + esc(p.image_url) + '" alt="">'
+        : '<div class="admin-product-thumb placeholder">' + esc(state.lang==='en'?'photo':'\u0444\u043e\u0442\u043e') + '</div>';
       return `
         <div class="admin-product-row">
           ${img}
           <div>
             <p class="admin-product-name">${esc(p.name)}</p>
             <div class="admin-product-meta">
-              <span>${esc(p.category)}</span>
+              <span>${esc(categoryLabel(p.category))}</span>
               <span>${money(p.price)}</span>
               <span>${esc(stockLabel)}</span>
-              <span class="pill ${p.is_active ? 'green' : 'gray'}">${p.is_active ? 'В каталоге' : 'Скрыт'}</span>
-              ${!p.in_stock ? '<span class="pill red">Нет в наличии</span>' : ''}
+              <span class="pill ${p.is_active ? 'green' : 'gray'}">${p.is_active ? esc(state.lang==='en'?'In catalog':'\u0412 \u043a\u0430\u0442\u0430\u043b\u043e\u0433\u0435') : esc(t('hidden'))}</span>
+              ${!p.in_stock ? '<span class="pill red">' + esc(t('outOfStock')) + '</span>' : ''}
             </div>
           </div>
           <div class="admin-product-actions">
-            <button class="btn btn-ghost btn-small" data-edit-product="${esc(p.id)}">Редактировать</button>
+            <button class="btn btn-ghost btn-small" data-edit-product="${esc(p.id)}">${esc(t('edit'))}</button>
           </div>
         </div>
       `;
@@ -1220,9 +2282,22 @@
   function openProductEditor(productId = null) {
     state.editingProductId = productId;
     const p = productId ? productById(productId) : null;
-    els.editorTitle.textContent = p ? 'Редактировать товар' : 'Новый товар';
+    els.editorTitle.textContent = p ? t('edit') + ' \u2014 ' + (p.name || t('productTitle')) : t('newProduct');
     els.editorStatus.textContent = '';
     hide(els.deleteProductBtn);
+
+    // Localize category options
+    if (els.productCategory) {
+      const opts = [
+        { value: '\u041e\u0434\u043d\u043e\u0440\u0430\u0437\u043a\u0438', key: 'category_disposable' },
+        { value: '\u0416\u0438\u0434\u043a\u043e\u0441\u0442\u0438', key: 'category_liquids' },
+        { value: 'POD-\u0441\u0438\u0441\u0442\u0435\u043c\u044b', key: 'category_pod' },
+        { value: '\u0416\u0435\u0432\u0430\u0442\u0435\u043b\u044c\u043d\u044b\u0439 \u0442\u0430\u0431\u0430\u043a', key: 'category_chew' },
+      ];
+      const current = els.productCategory.value;
+      els.productCategory.innerHTML = opts.map(o => '<option value="' + esc(o.value) + '">' + esc(t(o.key)) + '</option>').join('');
+      if (current) els.productCategory.value = current;
+    }
 
     if (p) {
       els.productId.value = p.id;
@@ -1266,6 +2341,7 @@
     updateDiscountPreview();
     show(els.editorModal);
     document.body.style.overflow = 'hidden';
+    syncTelegramBackButton();
   }
 
   function closeEditor() {
@@ -1274,6 +2350,7 @@
     state.editingProductId = null;
     state.editingVariants = [];
     els.productImageFile.value = '';
+    syncTelegramBackButton();
   }
 
   function setImagePreview(url) {
@@ -1282,7 +2359,7 @@
       els.productImagePreview.classList.remove('empty');
       els.productImagePreview.style.display = '';
     } else {
-      els.productImagePreview.src = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><rect width="100%" height="100%" fill="#f0f0f0"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#aaa" font-family="Arial" font-size="14">Нет фото</text></svg>');
+      els.productImagePreview.src = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><rect width="100%" height="100%" fill="#f0f0f0"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#aaa" font-family="Arial" font-size="14">' + (state.lang==='en'?'No photo':'\u041d\u0435\u0442 \u0444\u043e\u0442\u043e') + '</text></svg>');
       els.productImagePreview.classList.add('empty');
       els.productImagePreview.style.display = '';
     }
@@ -1294,28 +2371,28 @@
     const oldPrice = toInt(els.productOldPrice ? els.productOldPrice.value : 0, 0);
     if (oldPrice > 0 && price > 0 && oldPrice > price) {
       const pct = Math.round((1 - price / oldPrice) * 100);
-      els.productDiscountPreview.value = '-' + pct + '% (' + (oldPrice - price).toLocaleString('ru-RU') + ' ₽)';
+      els.productDiscountPreview.value = '-' + pct + '% (' + (oldPrice - price).toLocaleString(state.lang === 'en' ? 'en-US' : 'ru-RU') + ' \u20bd)';
     } else if (oldPrice > 0 && oldPrice <= price) {
-      els.productDiscountPreview.value = 'Старая цена должна быть больше новой';
+      els.productDiscountPreview.value = state.lang === 'en' ? 'Old price must be higher than new price' : '\u0421\u0442\u0430\u0440\u0430\u044f \u0446\u0435\u043d\u0430 \u0434\u043e\u043b\u0436\u043d\u0430 \u0431\u044b\u0442\u044c \u0431\u043e\u043b\u044c\u0448\u0435 \u043d\u043e\u0432\u043e\u0439';
     } else {
-      els.productDiscountPreview.value = '—';
+      els.productDiscountPreview.value = '\u2014';
     }
   }
 
   function renderVariantEditor() {
     if (!state.editingVariants.length) {
-      els.variantsList.innerHTML = '<p class="muted small">Вкусов пока нет. Нажмите «+ Вкус», чтобы добавить.</p>';
+      els.variantsList.innerHTML = '<p class="muted small">' + esc(t('variantsHint')) + '</p>';
       return;
     }
     els.variantsList.innerHTML = state.editingVariants.map((v, idx) => `
       <div class="variant-row" data-variant-idx="${idx}">
-        <input type="text" placeholder="Название вкуса" value="${esc(v.name)}" data-v-name="${idx}" />
-        <input type="number" min="0" step="1" placeholder="Кол-во" value="${toInt(v.stock_qty,0)}" data-v-qty="${idx}" />
+        <input type="text" placeholder="${esc(t('variantName'))}" value="${esc(v.name)}" data-v-name="${idx}" />
+        <input type="number" min="0" step="1" placeholder="${esc(t('variantStock'))}" value="${toInt(v.stock_qty,0)}" data-v-qty="${idx}" />
         <label class="variant-stock-label">
           <input type="checkbox" ${v.in_stock ? 'checked' : ''} data-v-stock="${idx}" />
-          В наличии
+          ${esc(t('inStock'))}
         </label>
-        <button type="button" class="variant-remove" data-v-remove="${idx}" title="Удалить вкус">×</button>
+        <button type="button" class="variant-remove" data-v-remove="${idx}" title="${esc(t('delete'))}">\u00d7</button>
       </div>
     `).join('');
 
@@ -1350,24 +2427,12 @@
   async function uploadProductImageIfNeeded(productId) {
     const file = els.productImageFile.files && els.productImageFile.files[0];
     if (!file) return null;
-    if (!sb) throw new Error('Supabase не настроен для загрузки фото');
-    if (!state.adminVerified) throw new Error('Админ не подтверждён. Откройте Mini App из Telegram под аккаунтом владельца.');
+    if (!sb) throw new Error(state.lang==='en' ? 'Supabase is not configured for photo upload' : 'Supabase \u043d\u0435 \u043d\u0430\u0441\u0442\u0440\u043e\u0435\u043d \u0434\u043b\u044f \u0437\u0430\u0433\u0440\u0443\u0437\u043a\u0438 \u0444\u043e\u0442\u043e');
+    if (!state.adminVerified) throw new Error(t('adminOpenFromTg'));
 
     const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
     const path = `products/${productId || 'new'}_${Date.now()}.${ext}`;
 
-    // We need storage upload via authenticated admin context. With RLS, anon cannot upload.
-    // So we upload through an admin RPC that returns a signed upload token? Not available.
-    // Alternative: use a Supabase Edge Function for upload signing. But easier: upload via
-    // a special RPC is not possible for storage. 
-    // Pragmatic approach: use public bucket but restrict by a policy is complex.
-    // Instead we upload using supabase storage with anon key ONLY IF bucket allows insert for anon.
-    // We'll include SQL/policy for this in admin setup (bucket policy allowing insert for anon is unsafe).
-    // Better: provide a signed-upload edge function; but to keep 0-rub simple, we do a workaround:
-    // store image as base64? no (too big). 
-    // We'll do: admin uploads via storage.from(...).upload using anon key but bucket must allow.
-    // For simplicity and 0-rub: make bucket public and allow uploads only via an RPC-checked edge function.
-    // Fallback: allow direct upload by anon in SQL policy (user asked for simple). We'll add note.
     const { data, error } = await sb.storage.from('product-images').upload(path, file, {
       cacheControl: '3600',
       upsert: true,
@@ -1392,10 +2457,9 @@
     const isActive = !!els.productActive.checked;
     let imageUrl = els.productImageUrl.value.trim();
 
-    if (!name) { toast('Введите название товара', true); return; }
-    if (price < 0) { toast('Цена не может быть отрицательной', true); return; }
+    if (!name) { toast(t('fillNamePrice'), true); return; }
+    if (price < 0) { toast(t('fillNamePrice'), true); return; }
 
-    // Validate variants
     const cleanVariants = state.editingVariants
       .map((v, idx) => ({
         id: v.id || null,
@@ -1407,11 +2471,10 @@
       .filter(v => v.name.length > 0);
 
     els.saveProductBtn.disabled = true;
-    els.saveProductBtn.textContent = 'Сохраняем...';
-    els.editorStatus.textContent = 'Сохранение...';
+    els.saveProductBtn.textContent = state.lang==='en' ? 'Saving...' : '\u0421\u043e\u0445\u0440\u0430\u043d\u044f\u0435\u043c...';
+    els.editorStatus.textContent = state.lang==='en' ? 'Saving...' : '\u0421\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u0438\u0435...';
 
     try {
-      // Upload image if selected
       const uploadedUrl = await uploadProductImageIfNeeded(id || 'new');
       if (uploadedUrl) {
         imageUrl = uploadedUrl;
@@ -1438,30 +2501,28 @@
         p_variants: cleanVariants,
       });
 
-      toast('Товар сохранён');
+      toast(t('productSaved'));
       await loadCatalog();
       renderAdminProducts();
-      // keep editor open but update id
       if (saved && saved.id) {
         els.productId.value = saved.id;
         state.editingProductId = saved.id;
-        els.editorTitle.textContent = 'Редактировать товар';
+        els.editorTitle.textContent = t('edit') + ' \u2014 ' + (payload.name || t('productTitle'));
         show(els.deleteProductBtn);
-        // refresh variants from server copy
         state.editingVariants = activeVariantsFor(saved.id).map(v => ({
           id: v.id, name: v.name || '', stock_qty: toInt(v.stock_qty,0), in_stock: !!v.in_stock, sort_order: toInt(v.sort_order,100)
         }));
         renderVariantEditor();
       }
-      els.editorStatus.textContent = 'Сохранено.';
+      els.editorStatus.textContent = t('productSaved');
     } catch (err) {
       console.error(err);
-      const msg = (err && err.message) ? err.message : 'Ошибка сохранения';
-      els.editorStatus.textContent = 'Ошибка: ' + msg;
-      toast('Не удалось сохранить товар: ' + msg, true);
+      const msg = (err && err.message) ? err.message : (state.lang === 'en' ? 'Save error' : '\u041e\u0448\u0438\u0431\u043a\u0430 \u0441\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u0438\u044f');
+      els.editorStatus.textContent = (state.lang==='en' ? 'Error: ' : '\u041e\u0448\u0438\u0431\u043a\u0430: ') + msg;
+      toast(t('productSaveError') + msg, true);
     } finally {
       els.saveProductBtn.disabled = false;
-      els.saveProductBtn.textContent = 'Сохранить';
+      els.saveProductBtn.textContent = t('save');
     }
   }
 
@@ -1469,23 +2530,24 @@
     const id = els.productId.value;
     if (!id) return;
     const p = productById(id);
-    const name = p ? p.name : 'товар';
-    if (!confirm(`Удалить "${name}"? Это действие нельзя отменить.`)) return;
+    const name = p ? p.name : (state.lang === 'en' ? 'product' : '\u0442\u043e\u0432\u0430\u0440');
+    if (!confirm(t('deleteProductConfirm').replace('{name}', name))) return;
 
     els.deleteProductBtn.disabled = true;
     try {
       await adminRpc('admin_delete_product', { p_product_id: id });
-      toast('Товар удалён');
+      toast(t('productDeleted'));
       closeEditor();
       await loadCatalog();
       renderAdminProducts();
     } catch (e) {
       console.error(e);
-      toast('Не удалось удалить: ' + ((e && e.message) || 'ошибка'), true);
+      toast(t('productDeleteError') + ((e && e.message) || ''), true);
     } finally {
       els.deleteProductBtn.disabled = false;
     }
   }
+
   // ---------- Admin: Settings ----------
   function fillSettingsForm() {
     els.settingDeliveryFee.value = toInt(state.settings.delivery_fee, 0);
@@ -1498,25 +2560,25 @@
     e.preventDefault();
     const payload = {
       name: CFG.SHOP_NAME || 'tide store',
-      city: CFG.CITY || 'Екатеринбург',
-      currency: CFG.CURRENCY || '₽',
+      city: CFG.CITY || '\u0415\u043a\u0430\u0442\u0435\u0440\u0438\u043d\u0431\u0443\u0440\u0433',
+      currency: CFG.CURRENCY || '\u20bd',
       delivery_fee: Math.max(0, toInt(els.settingDeliveryFee.value, 0)),
       free_from: Math.max(0, toInt(els.settingFreeFrom.value, 0)),
       service_fee: Math.max(0, toInt(els.settingServiceFee.value, 0)),
       order_username: (els.settingOrderUsername.value || '').trim().replace(/^@/, '') || 'snaketether',
     };
 
-    els.settingsSaveStatus.textContent = 'Сохраняем...';
+    els.settingsSaveStatus.textContent = state.lang==='en' ? 'Saving...' : '\u0421\u043e\u0445\u0440\u0430\u043d\u044f\u0435\u043c...';
     try {
       await adminRpc('admin_save_settings', { p_value: payload });
       state.settings = { ...state.settings, ...payload };
-      els.settingsSaveStatus.textContent = 'Сохранено.';
-      toast('Настройки сохранены');
+      els.settingsSaveStatus.textContent = t('settingsSaved');
+      toast(t('settingsSaved'));
       renderCart();
     } catch (err) {
       console.error(err);
-      els.settingsSaveStatus.textContent = 'Ошибка: ' + ((err && err.message) || 'не удалось сохранить');
-      toast('Не удалось сохранить настройки', true);
+      els.settingsSaveStatus.textContent = (state.lang==='en' ? 'Error: ' : '\u041e\u0448\u0438\u0431\u043a\u0430: ') + ((err && err.message) || '');
+      toast(t('settingsSaveError') + ((err && err.message) || ''), true);
     }
   }
 
@@ -1528,13 +2590,15 @@
     });
     els.adminOrdersTab.classList.toggle('hidden', state.adminTab !== 'orders');
     els.adminProductsTab.classList.toggle('hidden', state.adminTab !== 'products');
+    if (els.adminChatTab) els.adminChatTab.classList.toggle('hidden', state.adminTab !== 'chat');
     els.adminSettingsTab.classList.toggle('hidden', state.adminTab !== 'settings');
 
     if (els.ordersTabActive) els.ordersTabActive.classList.toggle('active', !state.ordersArchived);
     if (els.ordersTabArchived) els.ordersTabArchived.classList.toggle('active', !!state.ordersArchived);
 
-    if (state.adminTab === 'orders') loadOrders();
+    if (state.adminTab === 'orders') { loadOrders(); loadAdminChatThreads({ silent: true }); }
     if (state.adminTab === 'products') loadAdminProducts();
+    if (state.adminTab === 'chat') { loadAdminChatThreads(); if (state.adminChat.activeThreadId) loadAdminChatMessages(state.adminChat.activeThreadId); startChatPolling(); }
     if (state.adminTab === 'settings') fillSettingsForm();
   }
   // ---------- Helpers ----------
@@ -1571,7 +2635,7 @@
 
   // ---------- Events ----------
   function bindEvents() {
-    els.cartBtn.addEventListener('click', goCart);
+    els.cartBtn.addEventListener('click', () => { tgHaptic('selection'); goCart(); });
     els.backToCatalogFromCart.addEventListener('click', goCatalog);
     els.backToCartFromCheckout.addEventListener('click', goCart);
     els.backToCatalogFromAdmin.addEventListener('click', goCatalog);
@@ -1582,8 +2646,36 @@
     els.editorModalClose.addEventListener('click', closeEditor);
     els.cancelEditBtn.addEventListener('click', closeEditor);
 
+    // Settings
+    if (els.settingsBtn) els.settingsBtn.addEventListener('click', () => { tgHaptic('selection'); openSettings(); });
+    if (els.settingsModalBackdrop) els.settingsModalBackdrop.addEventListener('click', closeSettings);
+    if (els.settingsModalClose) els.settingsModalClose.addEventListener('click', closeSettings);
+    document.querySelectorAll('input[name="appLang"]').forEach((inp) => {
+      inp.addEventListener('change', () => { if (inp.checked) setLang(inp.value); });
+    });
+    document.querySelectorAll('input[name="appTheme"]').forEach((inp) => {
+      inp.addEventListener('change', () => { if (inp.checked) setTheme(inp.value); });
+    });
+
+    // Chat
+    if (els.chatBtn) els.chatBtn.addEventListener('click', () => { tgHaptic('selection'); openChat(); });
+    if (els.chatModalBackdrop) els.chatModalBackdrop.addEventListener('click', closeChat);
+    if (els.chatModalClose) els.chatModalClose.addEventListener('click', closeChat);
+    if (els.chatForm) els.chatForm.addEventListener('submit', async (e) => { e.preventDefault(); await sendMyChatMessage(els.chatInput ? els.chatInput.value : ''); });
+    document.querySelectorAll('[data-chat-quick]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const text = btn.getAttribute('data-chat-quick') || btn.textContent || '';
+        if (els.chatInput) { els.chatInput.value = text; els.chatInput.focus(); }
+      });
+    });
+    if (els.successOpenChatBtn) els.successOpenChatBtn.addEventListener('click', () => openChat(state.lastOrderMessage ? (state.lang === 'en' ? 'Hi! I placed an order.' : '\u0417\u0434\u0440\u0430\u0432\u0441\u0442\u0432\u0443\u0439\u0442\u0435! \u042f \u043e\u0444\u043e\u0440\u043c\u0438\u043b(\u0430) \u0437\u0430\u043a\u0430\u0437.') : '')); 
+
+    // Admin chat
+    if (els.refreshChatsBtn) els.refreshChatsBtn.addEventListener('click', () => loadAdminChatThreads());
+    if (els.adminChatForm) els.adminChatForm.addEventListener('submit', async (e) => { e.preventDefault(); await sendAdminChatMessage(); });
+
     document.querySelectorAll('input[name="deliveryType"]').forEach(r => {
-      r.addEventListener('change', () => { syncAddressVisibility(); renderCheckoutTotals(); });
+      r.addEventListener('change', () => { syncAddressVisibility(); renderCheckoutTotals(); updateDeliveryLabels(); });
     });
 
     els.checkoutForm.addEventListener('submit', submitOrder);
@@ -1591,33 +2683,26 @@
     els.successCopyBtn.addEventListener('click', async () => {
       if (state.lastOrderMessage) {
         await copyText(state.lastOrderMessage);
-        toast('Текст заказа скопирован');
+        tgHaptic('notify', 'success');
+        toast(t('copyDone'));
       }
     });
     els.successBackBtn.addEventListener('click', () => { goCatalog(); });
 
     // Admin
     els.adminBtn.addEventListener('click', async () => {
-      if (!isOwnerById()) { toast('Админка доступна только владельцу', true); return; }
+      if (!isOwnerById()) { toast(t('adminAccessDenied'), true); return; }
       const ok = await verifyAdmin();
       if (!ok) {
-        // Still allow opening but show warning (server-side check failed)
-        // For first setup, RPC may not be installed yet.
-        toast('Откройте Mini App из Telegram владельца. Если вы уже в Telegram — установите SQL-функции админа (см. инструкцию).', true);
-        // But still open so they can see UI? No, unsafe UX. Open only if owner in TG and no initData? no.
-        // We'll allow opening UI but actions will fail with clear error.
+        toast(t('adminAccessDenied'), true);
       }
-      // Only open if owner (id matches) and we are in Telegram context.
       const inTg = !!getInitData();
       if (!inTg) {
-        toast('Админка работает только при открытии из Telegram.', true);
+        toast(t('adminOpenFromTg'), true);
         return;
       }
-      // even if RPC not installed, let them in (they will see error on load) - but better to try.
       if (!state.adminVerified) {
-        // Try again once: maybe RPC missing but we should still let owner see admin to finish setup?
-        // We'll block to be safe.
-        toast('Проверка админа не пройдена. Установите SQL-функции из инструкции (admin_check).', true);
+        toast(t('adminAccessDenied'), true);
         return;
       }
       goAdmin();
@@ -1661,6 +2746,8 @@
   }
   // ---------- Bootstrap ----------
   async function init() {
+    applyTheme();
+    applyI18n();
     initTelegram();
     initAgeGate();
     sb = initSupabase();
@@ -1686,8 +2773,13 @@
     showView('catalogView');
 
     await loadSettings();
+    applyI18n();
     await loadCatalog();
     renderCart(); // keep totals in sync
+
+    // chat: quick badge sync + light polling (safe no-op without supabase/initData)
+    syncChatBadge();
+    startChatPolling();
   }
 
   if (document.readyState === 'loading') {

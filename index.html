@@ -16,13 +16,13 @@
   <div id="ageGate" class="age-gate hidden">
     <div class="age-card">
       <div class="age-badge">18+</div>
-      <h2>Подтвердите возраст</h2>
-      <p>В магазине представлены товары для взрослых. Вам есть 18 лет?</p>
+      <h2 data-i18n="ageTitle">Подтвердите возраст</h2>
+      <p data-i18n="ageText">В магазине представлены товары для взрослых. Вам есть 18 лет?</p>
       <div class="age-actions">
-        <button id="ageYes" class="btn btn-primary btn-full">Да, мне есть 18</button>
-        <button id="ageNo" class="btn btn-ghost btn-full">Нет</button>
+        <button id="ageYes" class="btn btn-primary btn-full" data-i18n="ageYes">Да, мне есть 18</button>
+        <button id="ageNo" class="btn btn-ghost btn-full" data-i18n="ageNo">Нет</button>
       </div>
-      <p class="age-note">Нажимая «Да», вы подтверждаете, что вам исполнилось 18 лет.</p>
+      <p class="age-note" data-i18n="ageNote">Нажимая «Да», вы подтверждаете, что вам исполнилось 18 лет.</p>
     </div>
   </div>
 
@@ -35,17 +35,30 @@
         </div>
         <div class="brand-sub">
           <span class="brand-name">tide store</span>
-          <span class="brand-city">Екатеринбург</span>
+          <span class="brand-city" id="brandCity" data-i18n="city">Екатеринбург</span>
         </div>
       </div>
       <div class="header-actions">
-        <button id="adminBtn" class="icon-btn hidden" title="Админка" aria-label="Админка">
+        <button id="adminBtn" class="icon-btn hidden" title="Админка" aria-label="Админка" data-i18n-title="admin" data-i18n-aria="admin">
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8">
             <path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/>
             <path d="M9 12l2 2 4-5"/>
           </svg>
         </button>
-        <button id="cartBtn" class="cart-btn" aria-label="Корзина">
+        <button id="settingsBtn" class="icon-btn" title="Настройки" aria-label="Настройки" data-i18n-title="settings" data-i18n-aria="settings">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1 1 0 0 0 .2 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1 1 0 0 0-1.8.2 1 1 0 0 0-.2.6V21a2 2 0 0 1-4 0v-.1a1 1 0 0 0-1.8-.2 1 1 0 0 0-1.8-.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1 1 0 0 0-.2-1.8 1 1 0 0 0-.6-.2H3a2 2 0 0 1 0-4h.1a1 1 0 0 0 .2-1.8 1 1 0 0 0-.2-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1 1 0 0 0 1.8-.2 1 1 0 0 0 .2-.6V3a2 2 0 0 1 4 0v.1a1 1 0 0 0 1.8.2 1 1 0 0 0 1.8.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1 1 0 0 0 .2 1.8 1 1 0 0 0 .6.2H21a2 2 0 0 1 0 4h-.1a1 1 0 0 0-.5.2z"/>
+          </svg>
+        </button>
+        <button id="chatBtn" class="icon-btn" title="Чат с магазином" aria-label="Чат с магазином" data-i18n-title="chatWithShop" data-i18n-aria="chatWithShop">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/>
+            <path d="M8 9h8M8 13h5"/>
+          </svg>
+          <span id="chatBadge" class="mini-badge hidden">0</span>
+        </button>
+        <button id="cartBtn" class="cart-btn" aria-label="Корзина" data-i18n-aria="cart">
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8">
             <path d="M6 8V6a6 6 0 1 1 12 0v2"/>
             <path d="M3 8h18l-1 13H4L3 8z"/>
@@ -59,8 +72,8 @@
       <!-- Catalog view -->
       <section id="catalogView" class="view">
         <div class="hero">
-          <p class="hero-kicker">Каталог</p>
-          <h1>Выбери своё</h1>
+          <p class="hero-kicker" data-i18n="catalogKicker">Каталог</p>
+          <h1 data-i18n="heroTitle">Выбери своё</h1>
           <p class="hero-note" id="heroNote">Доставка по Екатеринбургу · от 1000 ₽ бесплатно</p>
         </div>
 
@@ -70,30 +83,20 @@
           </div>
         </div>
 
-        <div id="catalogStatus" class="status muted">Загружаем товары...</div>
+        <div id="catalogStatus" class="status muted" data-i18n="loadingProducts">Загружаем товары...</div>
         <div id="productsGrid" class="products-grid">
           <!-- cards injected -->
         </div>
       </section>
-
-      <!-- Product detail modal -->
-      <div id="productModal" class="modal hidden" aria-hidden="true">
-        <div class="modal-backdrop" id="productModalBackdrop"></div>
-        <div class="modal-sheet">
-          <div class="modal-handle"></div>
-          <button class="modal-close" id="productModalClose" aria-label="Закрыть">×</button>
-          <div id="productModalContent"></div>
-        </div>
-      </div>
 
       <!-- Cart view -->
       <section id="cartView" class="view hidden">
         <div class="view-header">
           <button class="back-link" id="backToCatalogFromCart">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 18l-6-6 6-6"/></svg>
-            Каталог
+            <span data-i18n="catalogKicker">Каталог</span>
           </button>
-          <h2>Корзина</h2>
+          <h2 data-i18n="cartTitle">Корзина</h2>
         </div>
         <div id="cartItems" class="cart-items"></div>
         <div id="cartSummary" class="cart-summary"></div>
@@ -104,45 +107,45 @@
         <div class="view-header">
           <button class="back-link" id="backToCartFromCheckout">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 18l-6-6 6-6"/></svg>
-            Корзина
+            <span data-i18n="cartTitle">Корзина</span>
           </button>
-          <h2>Оформление</h2>
+          <h2 data-i18n="checkoutTitle">Оформление</h2>
         </div>
         <form id="checkoutForm" class="form">
           <label class="field">
-            <span>Имя</span>
-            <input type="text" id="orderName" placeholder="Как к вам обращаться" required />
+            <span data-i18n="nameLabel">Имя</span>
+            <input type="text" id="orderName" placeholder="Как вас обращаться?" data-i18n-placeholder="namePh" required />
           </label>
           <label class="field">
-            <span>Телефон</span>
+            <span data-i18n="phoneLabel">Телефон</span>
             <input type="tel" id="orderPhone" placeholder="+7 ..." required />
           </label>
           <label class="field">
-            <span>Способ получения</span>
+            <span data-i18n="deliveryMethodLabel">Способ получения</span>
             <div class="segmented">
               <label class="segmented-option">
                 <input type="radio" name="deliveryType" value="delivery" checked />
-                <span>Доставка</span>
+                <span data-i18n="delivery">Доставка</span>
               </label>
               <label class="segmented-option">
                 <input type="radio" name="deliveryType" value="pickup" />
-                <span>Самовывоз</span>
+                <span data-i18n="pickup">Самовывоз</span>
               </label>
             </div>
           </label>
           <label class="field" id="addressField">
-            <span>Адрес в Екатеринбурге</span>
-            <input type="text" id="orderAddress" placeholder="Улица, дом, подъезд" />
+            <span id="addressLabelText" data-i18n="addressLabel">Адрес в Екатеринбурге</span>
+            <input type="text" id="orderAddress" placeholder="Улица, дом, квартира" data-i18n-placeholder="addressPh" />
           </label>
           <label class="field">
-            <span>Комментарий к заказу</span>
-            <textarea id="orderComment" rows="3" placeholder="Например: позвоните за 10 минут"></textarea>
+            <span data-i18n="commentLabel">Комментарий к заказу</span>
+            <textarea id="orderComment" rows="3" placeholder="Например: позвонить за 10 минут" data-i18n-placeholder="commentPh"></textarea>
           </label>
 
           <div id="checkoutTotals" class="checkout-totals"></div>
 
-          <p class="form-note">После оформления заказ сохранится в системе, а вам откроется чат с продавцом с готовым текстом заказа.</p>
-          <button type="submit" class="btn btn-primary btn-full" id="submitOrderBtn">Оформить заказ</button>
+          <p class="form-note" data-i18n="checkoutNote">После оформления заказ сохранится в системе, а вам откроется чат с продавцом с готовым текстом заказа.</p>
+          <button type="submit" class="btn btn-primary btn-full" id="submitOrderBtn" data-i18n="placeOrder">Оформить заказ</button>
         </form>
       </section>
 
@@ -150,12 +153,13 @@
       <section id="successView" class="view hidden">
         <div class="success-card">
           <div class="success-icon">✓</div>
-          <h2>Заказ оформлен</h2>
-          <p>Заказ №<span id="successOrderId"></span> сохранён. Откройте чат с продавцом и отправьте готовое сообщение.</p>
+          <h2 data-i18n="orderPlaced">Заказ оформлен</h2>
+          <p><span data-i18n="orderSavedPrefix">Заказ №</span><span id="successOrderId"></span><span data-i18n="orderSavedSuffix"> сохранён. Откройте чат с продавцом и отправьте готовое сообщение.</span></p>
           <div class="success-actions">
-            <a id="successTgLink" class="btn btn-primary btn-full" href="#" target="_blank" rel="noopener">Открыть чат с продавцом</a>
-            <button id="successCopyBtn" class="btn btn-ghost btn-full">Скопировать текст заказа</button>
-            <button id="successBackBtn" class="btn btn-ghost btn-full">Вернуться в каталог</button>
+            <a id="successTgLink" class="btn btn-primary btn-full" href="#" target="_blank" rel="noopener" data-i18n="openSellerTg">Открыть чат с продавцом в Telegram</a>
+            <button id="successOpenChatBtn" class="btn btn-ghost btn-full" data-i18n="openInAppChat">Чат внутри магазина</button>
+            <button id="successCopyBtn" class="btn btn-ghost btn-full" data-i18n="copyOrderText">Скопировать текст заказа</button>
+            <button id="successBackBtn" class="btn btn-ghost btn-full" data-i18n="backToCatalog">Вернуться в каталог</button>
           </div>
         </div>
       </section>
@@ -166,61 +170,90 @@
           <div>
             <button class="back-link" id="backToCatalogFromAdmin">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 18l-6-6 6-6"/></svg>
-              Каталог
+              <span data-i18n="catalogKicker">Каталог</span>
             </button>
-            <h2>Админка</h2>
+            <h2 data-i18n="adminTitle">Админка</h2>
           </div>
-          <button class="btn btn-primary btn-small" id="addProductBtn">+ Товар</button>
+          <button class="btn btn-primary btn-small" id="addProductBtn" data-i18n="addProduct">+ Товар</button>
         </div>
 
         <div class="admin-tabs">
-          <button class="admin-tab active" data-admin-tab="orders">Заказы</button>
-          <button class="admin-tab" data-admin-tab="products">Товары</button>
-          <button class="admin-tab" data-admin-tab="settings">Настройки</button>
+          <button class="admin-tab active" data-admin-tab="orders" data-i18n="ordersTab">Заказы</button>
+          <button class="admin-tab" data-admin-tab="products" data-i18n="productsTab">Товары</button>
+          <button class="admin-tab" data-admin-tab="chat"><span data-i18n="chatsTab">Чаты</span> <span id="adminChatBadge" class="mini-badge hidden">0</span></button>
+          <button class="admin-tab" data-admin-tab="settings" data-i18n="settingsTab">Настройки</button>
         </div>
 
         <div id="adminOrdersTab" class="admin-panel">
           <div class="panel-top orders-top">
             <div class="orders-top-left">
               <div class="orders-subtabs">
-                <button class="admin-subtab active" id="ordersTabActive" data-orders-view="active">Активные</button>
-                <button class="admin-subtab" id="ordersTabArchived" data-orders-view="archived">Архив</button>
+                <button class="admin-subtab active" id="ordersTabActive" data-orders-view="active" data-i18n="activeOrders">Активные</button>
+                <button class="admin-subtab" id="ordersTabArchived" data-orders-view="archived" data-i18n="archivedOrders">Архив</button>
               </div>
-              <p class="muted" id="ordersStatus">Загрузка заказов...</p>
+              <p class="muted" id="ordersStatus" data-i18n="loadingOrders">Загрузка заказов...</p>
             </div>
-            <button class="btn btn-ghost btn-small" id="refreshOrdersBtn">Обновить</button>
+            <button class="btn btn-ghost btn-small" id="refreshOrdersBtn" data-i18n="refresh">Обновить</button>
           </div>
           <div id="ordersList" class="orders-list"></div>
         </div>
 
         <div id="adminProductsTab" class="admin-panel hidden">
           <div class="panel-top">
-            <p class="muted" id="adminProductsStatus">Загрузка товаров...</p>
-            <button class="btn btn-ghost btn-small" id="refreshProductsBtn">Обновить</button>
+            <p class="muted" id="adminProductsStatus" data-i18n="loadingProducts">Загрузка товаров...</p>
+            <button class="btn btn-ghost btn-small" id="refreshProductsBtn" data-i18n="refresh">Обновить</button>
           </div>
           <div id="adminProductsList" class="admin-products-list"></div>
         </div>
 
+        <div id="adminChatTab" class="admin-panel hidden">
+          <div class="panel-top">
+            <p class="muted" id="adminChatsStatus" data-i18n="adminChatsHint">Откройте чат клиента, чтобы ответить.</p>
+            <button class="btn btn-ghost btn-small" id="refreshChatsBtn" data-i18n="refresh">Обновить</button>
+          </div>
+          <div class="admin-chat-layout">
+            <div class="chat-threads">
+              <div id="adminChatThreads" class="chat-thread-list"></div>
+            </div>
+            <div class="chat-thread-view">
+              <div class="chat-thread-head">
+                <div>
+                  <p class="chat-thread-title" id="adminChatTitle" data-i18n="selectChat">Выберите чат</p>
+                  <p class="muted small" id="adminChatSub" data-i18n="adminChatSub">Сообщения клиентов из Mini App</p>
+                </div>
+                <a id="adminChatOpenTg" class="btn btn-ghost btn-small hidden" href="#" target="_blank" rel="noopener">Telegram</a>
+              </div>
+              <div id="adminChatMessages" class="chat-messages chat-messages-admin">
+                <div class="chat-empty" data-i18n="chatNotSelected">Пока чат не выбран.</div>
+              </div>
+              <form id="adminChatForm" class="chat-compose" autocomplete="off">
+                <input id="adminChatInput" class="chat-input" type="text" maxlength="1000" placeholder="Ответ клиенту..." data-i18n-placeholder="adminChatPlaceholder" />
+                <button class="btn btn-primary chat-send" type="submit" id="adminChatSendBtn" data-i18n="send">Отправить</button>
+              </form>
+            </div>
+          </div>
+        </div>
+
         <div id="adminSettingsTab" class="admin-panel hidden">
           <form id="settingsForm" class="form card-form">
-            <h3>Настройки магазина</h3>
+            <h3 data-i18n="shopSettings">Настройки магазина</h3>
             <label class="field">
-              <span>Стоимость доставки (₽)</span>
+              <span data-i18n="deliveryFeeLabel">Стоимость доставки (₽)</span>
               <input type="number" id="settingDeliveryFee" min="0" step="1" />
             </label>
             <label class="field">
-              <span>Бесплатная доставка от (₽, 0 = выключено)</span>
+              <span data-i18n="freeFromLabel">Бесплатная доставка от (₽, 0 = выключено)</span>
               <input type="number" id="settingFreeFrom" min="0" step="1" />
             </label>
             <label class="field">
-              <span>Сервисный сбор (₽)</span>
+              <span data-i18n="serviceFeeLabel">Сервисный сбор (₽)</span>
               <input type="number" id="settingServiceFee" min="0" step="1" />
             </label>
             <label class="field">
-              <span>Telegram для заказов (username без @)</span>
+              <span data-i18n="orderUsernameLabel">Telegram для заказов (username без @)</span>
               <input type="text" id="settingOrderUsername" />
             </label>
-            <button type="submit" class="btn btn-primary">Сохранить настройки</button>
+            <button type="submit" class="btn btn-primary" data-i18n="saveSettings">Сохранить настройки</button>
             <p id="settingsSaveStatus" class="muted"></p>
           </form>
         </div>
@@ -228,23 +261,100 @@
     </main>
   </div>
 
+  <!-- Settings modal -->
+  <div id="settingsModal" class="modal hidden" aria-hidden="true">
+    <div class="modal-backdrop" id="settingsModalBackdrop"></div>
+    <div class="modal-card modal-card-settings">
+      <button class="modal-close" id="settingsModalClose" aria-label="Закрыть" data-i18n-aria="close">×</button>
+      <div class="settings-modal-head">
+        <p class="eyebrow" data-i18n="settingsEyebrow">Настройки</p>
+        <h3 data-i18n="settingsTitle">Вид приложения</h3>
+        <p class="muted small" data-i18n="settingsSub">Язык и тема сохраняются на этом устройстве.</p>
+      </div>
+
+      <div class="settings-group">
+        <div class="settings-group-label" data-i18n="languageLabel">Язык</div>
+        <div class="segmented segmented-full">
+          <label class="segmented-option">
+            <input type="radio" name="appLang" value="ru" checked />
+            <span>Русский</span>
+          </label>
+          <label class="segmented-option">
+            <input type="radio" name="appLang" value="en" />
+            <span>English</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <div class="settings-group-label" data-i18n="themeLabel">Тема</div>
+        <div class="segmented segmented-full">
+          <label class="segmented-option">
+            <input type="radio" name="appTheme" value="light" checked />
+            <span data-i18n="themeLight">Светлая</span>
+          </label>
+          <label class="segmented-option">
+            <input type="radio" name="appTheme" value="dark" />
+            <span data-i18n="themeDark">Тёмная</span>
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chat modal -->
+  <div id="chatModal" class="modal hidden" aria-hidden="true">
+    <div class="modal-backdrop" id="chatModalBackdrop"></div>
+    <div class="modal-card modal-card-chat">
+      <button class="modal-close" id="chatModalClose" aria-label="Закрыть" data-i18n-aria="close">×</button>
+      <div class="chat-modal-head">
+        <p class="eyebrow" data-i18n="supportEyebrow">Поддержка</p>
+        <h3 id="chatModalTitle">Чат с tide store</h3>
+        <p class="muted small" id="chatModalSub" data-i18n="chatModalSub">Напишите вопрос по заказу, наличию или доставке. Ответ придёт здесь.</p>
+      </div>
+      <div id="chatMessages" class="chat-messages">
+        <div class="chat-empty" data-i18n="chatLoading">Загрузка чата...</div>
+      </div>
+      <div class="chat-quick" id="chatQuickRow">
+        <button type="button" class="chip-btn" data-chat-quick="Когда будет доставка?" data-chat-quick-ru="Когда будет доставка?" data-chat-quick-en="When will delivery arrive?" data-i18n="chatQuickDelivery">Доставка</button>
+        <button type="button" class="chip-btn" data-chat-quick="Что есть в наличии?" data-chat-quick-ru="Что есть в наличии?" data-chat-quick-en="What is in stock?" data-i18n="chatQuickStock">Наличие</button>
+        <button type="button" class="chip-btn" data-chat-quick="Можно изменить заказ?" data-chat-quick-ru="Можно изменить заказ?" data-chat-quick-en="Can I change my order?" data-i18n="chatQuickChange">Изменить заказ</button>
+      </div>
+      <form id="chatForm" class="chat-compose" autocomplete="off">
+        <input id="chatInput" class="chat-input" type="text" maxlength="1000" placeholder="Напишите сообщение..." data-i18n-placeholder="chatPlaceholder" />
+        <button class="btn btn-primary chat-send" type="submit" id="chatSendBtn" data-i18n="send">Отправить</button>
+      </form>
+      <p class="muted small chat-footnote"><span data-i18n="chatUrgent">Срочный вопрос:</span> <a id="chatTgLink" href="#" target="_blank" rel="noopener" class="inline-link">@snaketether</a></p>
+    </div>
+  </div>
+
+  <!-- Product modal -->
+  <div id="productModal" class="modal hidden" aria-hidden="true">
+    <div class="modal-backdrop" id="productModalBackdrop"></div>
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <button class="modal-close" id="productModalClose" aria-label="Закрыть" data-i18n-aria="close">×</button>
+      <div id="productModalContent"></div>
+    </div>
+  </div>
+
   <!-- Product editor modal -->
   <div id="editorModal" class="modal hidden" aria-hidden="true">
     <div class="modal-backdrop" id="editorModalBackdrop"></div>
     <div class="modal-sheet modal-sheet-wide">
       <div class="modal-handle"></div>
-      <button class="modal-close" id="editorModalClose" aria-label="Закрыть">×</button>
+      <button class="modal-close" id="editorModalClose" aria-label="Закрыть" data-i18n-aria="close">×</button>
       <div class="editor">
-        <h3 id="editorTitle">Товар</h3>
+        <h3 id="editorTitle" data-i18n="productTitle">Товар</h3>
         <form id="productForm" class="form">
           <input type="hidden" id="productId" />
           <label class="field">
-            <span>Название</span>
+            <span data-i18n="nameField">Название</span>
             <input type="text" id="productName" required />
           </label>
           <div class="field-row">
             <label class="field">
-              <span>Категория</span>
+              <span data-i18n="categoryField">Категория</span>
               <select id="productCategory">
                 <option value="Одноразки">Одноразки</option>
                 <option value="Жидкости">Жидкости</option>
@@ -253,58 +363,58 @@
               </select>
             </label>
             <label class="field">
-              <span>Цена (₽)</span>
+              <span data-i18n="priceField">Цена (₽)</span>
               <input type="number" id="productPrice" min="0" step="1" required />
             </label>
           </div>
           <div class="field-row">
             <label class="field">
-              <span>Старая цена (₽, для скидки)</span>
-              <input type="number" id="productOldPrice" min="0" step="1" placeholder="0 = без скидки" />
+              <span data-i18n="oldPriceField">Старая цена (₽, для скидки)</span>
+              <input type="number" id="productOldPrice" min="0" step="1" placeholder="0 = без скидки" data-i18n-placeholder="oldPricePh" />
             </label>
             <label class="field">
-              <span>Скидка</span>
+              <span data-i18n="discountField">Скидка</span>
               <input type="text" id="productDiscountPreview" value="—" readonly />
             </label>
           </div>
           <label class="field">
-            <span>Описание</span>
-            <textarea id="productDescription" rows="2" placeholder="Короткое описание"></textarea>
+            <span data-i18n="descField">Описание</span>
+            <textarea id="productDescription" rows="2" placeholder="Короткое описание" data-i18n-placeholder="descPh"></textarea>
           </label>
           <div class="field-row">
             <label class="field">
-              <span>Бейдж</span>
+              <span data-i18n="badgeField">Бейдж</span>
               <select id="productBadge">
-                <option value="">Нет</option>
+                <option value="" data-i18n="none">Нет</option>
                 <option value="NEW">NEW</option>
                 <option value="HIT">HIT</option>
                 <option value="SALE">SALE</option>
               </select>
             </label>
             <label class="field">
-              <span>Количество (общее)</span>
+              <span data-i18n="stockField">Количество (общее)</span>
               <input type="number" id="productStockQty" min="0" step="1" value="0" />
             </label>
           </div>
           <div class="field-row">
             <label class="field checkbox-field">
               <input type="checkbox" id="productInStock" checked />
-              <span>В наличии</span>
+              <span data-i18n="inStockField">В наличии</span>
             </label>
             <label class="field checkbox-field">
               <input type="checkbox" id="productActive" checked />
-              <span>Показывать в каталоге</span>
+              <span data-i18n="activeField">Показывать в каталоге</span>
             </label>
           </div>
 
           <div class="field">
-            <span>Фото товара</span>
+            <span data-i18n="photoField">Фото товара</span>
             <div class="image-upload">
               <img id="productImagePreview" class="image-preview" src="" alt="Предпросмотр" />
               <div class="image-upload-controls">
                 <input type="file" id="productImageFile" accept="image/*" />
-                <input type="text" id="productImageUrl" placeholder="или вставьте ссылку на фото" />
-                <p class="muted small">Можно загрузить файл или вставить ссылку.</p>
+                <input type="text" id="productImageUrl" placeholder="или ссылка на фото (https://...)" data-i18n-placeholder="photoUrlPh" />
+                <p class="muted small" data-i18n="photoHint">Можно загрузить файл или вставить ссылку.</p>
               </div>
             </div>
           </div>
@@ -312,19 +422,19 @@
           <div class="variants-editor">
             <div class="variants-editor-head">
               <div>
-                <span class="field-label">Вкусы / варианты</span>
-                <p class="muted small">Для жидкостей и табака. Если вариантов нет — оставьте пустым.</p>
+                <span class="field-label" data-i18n="variantsTitle">Вкусы / варианты</span>
+                <p class="muted small" data-i18n="variantsHint">Для жидкостей и табака. Если вариантов нет — оставьте пустым.</p>
               </div>
-              <button type="button" class="btn btn-ghost btn-small" id="addVariantBtn">+ Вкус</button>
+              <button type="button" class="btn btn-ghost btn-small" id="addVariantBtn" data-i18n="addFlavor">+ Вкус</button>
             </div>
             <div id="variantsList" class="variants-list"></div>
           </div>
 
           <div class="editor-actions">
-            <button type="button" class="btn btn-danger hidden" id="deleteProductBtn">Удалить</button>
+            <button type="button" class="btn btn-danger hidden" id="deleteProductBtn" data-i18n="delete">Удалить</button>
             <div class="editor-actions-right">
-              <button type="button" class="btn btn-ghost" id="cancelEditBtn">Отмена</button>
-              <button type="submit" class="btn btn-primary" id="saveProductBtn">Сохранить</button>
+              <button type="button" class="btn btn-ghost" id="cancelEditBtn" data-i18n="cancel">Отмена</button>
+              <button type="submit" class="btn btn-primary" id="saveProductBtn" data-i18n="save">Сохранить</button>
             </div>
           </div>
           <p id="editorStatus" class="muted"></p>
@@ -339,4 +449,3 @@
   <script src="./app.js"></script>
 </body>
 </html>
-
