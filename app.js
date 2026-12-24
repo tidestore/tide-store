@@ -1,4 +1,4 @@
-/* ==========================================
+﻿/* ==========================================
    tide store — app.js
    ========================================== */
 (() => {
@@ -112,6 +112,7 @@
       chatQuickDelivery: 'Доставка',
       chatQuickStock: 'Наличие',
       chatQuickChange: 'Изменить заказ',
+      noTgIdForChat: "У этого клиента нет Telegram ID для чата (заказ старый или без Telegram).",
       chatPlaceholder: 'Напишите сообщение...',
       chatUrgent: 'Срочный вопрос:',
       heroNoteFree: 'Доставка по Екатеринбургу · от {from} ₽ бесплатно',
@@ -124,6 +125,8 @@
       cartEmptyHint: 'Добавьте что-нибудь из каталога.',
       goToCatalog: 'Перейти в каталог',
       total: 'Итого',
+      items: 'Товары',
+      free: "Бесплатно",
       subtotal: 'Товары',
       deliveryFree: 'Бесплатно',
       checkout: 'Оформить',
@@ -146,6 +149,9 @@
       inStock: 'В наличии',
       left: 'Осталось',
       add: 'Добавить',
+      choose: "Выбрать",
+      inCartBtn: "В корзине",
+      flavor: "Вкус",
       pcs: 'шт.',
       edit: 'Редактировать',
       open: 'Открыть',
@@ -167,6 +173,7 @@
       adminSupabaseNotConnected: 'Supabase не подключён.',
       settingsSaved: 'Настройки сохранены',
       settingsSaveError: 'Ошибка сохранения: ',
+      settingsChatHint: "Чат в приложении работает после применения supabase-chat.sql в Supabase.",
       productSaved: 'Товар сохранён',
       productSaveError: 'Ошибка сохранения товара: ',
       productDeleted: 'Товар удалён',
@@ -316,6 +323,7 @@
       chatQuickDelivery: 'Delivery',
       chatQuickStock: 'Stock',
       chatQuickChange: 'Change order',
+      noTgIdForChat: "This customer has no Telegram ID for chat (old order or no Telegram).",
       chatPlaceholder: 'Type a message...',
       chatUrgent: 'Urgent question:',
       heroNoteFree: 'Delivery in Yekaterinburg · free from {from} ₽',
@@ -328,6 +336,8 @@
       cartEmptyHint: 'Add something from the catalog.',
       goToCatalog: 'Go to catalog',
       total: 'Total',
+      items: 'Items',
+      free: "Free",
       subtotal: 'Items',
       deliveryFree: 'Free',
       checkout: 'Checkout',
@@ -350,6 +360,9 @@
       inStock: 'In stock',
       left: 'Left',
       add: 'Add',
+      choose: "Choose",
+      inCartBtn: "In cart",
+      flavor: "Flavor",
       pcs: 'pcs',
       edit: 'Edit',
       open: 'Open',
@@ -371,6 +384,7 @@
       adminSupabaseNotConnected: 'Supabase is not connected.',
       settingsSaved: 'Settings saved',
       settingsSaveError: 'Save error: ',
+      settingsChatHint: "In-app chat works after applying supabase-chat.sql in Supabase.",
       productSaved: 'Product saved',
       productSaveError: 'Product save error: ',
       productDeleted: 'Product deleted',
@@ -661,7 +675,7 @@
     document.body.classList.toggle('theme-dark', theme === 'dark');
     try { localStorage.setItem(STORAGE_THEME_KEY, theme); } catch (_) {}
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', theme === 'dark' ? '#111418' : '#fcfcfc');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#101112' : '#f3f3f3');
     applyTelegramThemeColors();
     syncSettingsControls();
   }
@@ -703,7 +717,7 @@
 
     // special cases
     if (els.brandCity) els.brandCity.textContent = t('city');
-    if (els.chatModalTitle) els.chatModalTitle.textContent = state.lang === 'en' ? `Chat with ${CFG.SHOP_NAME || 'tide store'}` : `Чат с ${CFG.SHOP_NAME || 'tide store'}`;
+    if (els.chatModalTitle) els.chatModalTitle.textContent = state.lang === 'en' ? `Chat with ${CFG.SHOP_NAME || 'tide store'}` : `\u0427\u0430\u0442 \u0441 ${CFG.SHOP_NAME || 'tide store'}`;
     if (els.submitOrderBtn && !els.submitOrderBtn.disabled) els.submitOrderBtn.textContent = t('placeOrder');
     if (els.saveProductBtn && !els.saveProductBtn.disabled) els.saveProductBtn.textContent = t('save');
     if (els.chatSendBtn && !els.chatSendBtn.disabled) els.chatSendBtn.textContent = t('send');
@@ -778,12 +792,15 @@
     syncSettingsControls();
     els.settingsModal.classList.remove('hidden');
     els.settingsModal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
     syncTelegramBackButton();
   }
   function closeSettings() {
     if (!els.settingsModal) return;
     els.settingsModal.classList.add('hidden');
     els.settingsModal.setAttribute('aria-hidden', 'true');
+    const anyOpen = [els.chatModal, els.productModal, els.editorModal].some(m => m && !m.classList.contains('hidden'));
+    document.body.style.overflow = anyOpen ? 'hidden' : '';
     syncTelegramBackButton();
   }
 
@@ -920,8 +937,8 @@
   function applyTelegramThemeColors() {
     if (!state.tg) return;
     const dark = state.theme === 'dark';
-    const header = dark ? '#111418' : '#fcfcfc';
-    const bg = dark ? '#111418' : '#f6f6f6';
+    const header = dark ? '#101112' : '#f3f3f3';
+    const bg = dark ? '#101112' : '#f3f3f3';
     try { if (state.tg.setHeaderColor) state.tg.setHeaderColor(header); } catch (_) {}
     try { if (state.tg.setBackgroundColor) state.tg.setBackgroundColor(bg); } catch (_) {}
   }
@@ -1003,7 +1020,7 @@
   function goCart() { renderCart(); showView('cartView'); }
   function goCheckout() { renderCheckout(); showView('checkoutView'); }
   function goSuccess() { showView('successView'); }
-  function goAdmin() { showView('adminView'); renderAdmin(); }
+  async function goAdmin() { showView('adminView'); await renderAdmin(); }
 
   // ---------- Catalog ----------
   function renderTabs() {
@@ -1093,7 +1110,7 @@
       ? `<div class="product-stock out">${esc(t('outOfStock'))}</div>`
       : (stock > 0 ? `<div class="product-stock">${esc(t('inStock'))}: ${stock}</div>` : `<div class="product-stock">${esc(t('inStock'))}</div>`);
 
-    const btnLabel = !available ? t('outOfStock') : (hasVariants ? (state.lang === 'en' ? 'Choose' : 'Выбрать') : (inCart ? (state.lang === 'en' ? 'In cart' : 'В корзине') : t('add')));
+    const btnLabel = !available ? t('outOfStock') : (hasVariants ? t('choose') : (inCart ? t('inCartBtn') : t('add')));
     const btnClass = !available ? 'btn btn-add' : (hasVariants ? 'btn btn-add' : (inCart ? 'btn btn-add in-cart' : 'btn btn-add'));
     const btnAttrs = !available
       ? 'disabled'
@@ -1141,8 +1158,9 @@
   }
   function closeProductModal() {
     hide(els.productModal);
-    document.body.style.overflow = '';
     modalProduct = null;
+    const anyOpen = [els.settingsModal, els.chatModal, els.editorModal].some(m => m && !m.classList.contains('hidden'));
+    document.body.style.overflow = anyOpen ? 'hidden' : '';
     syncTelegramBackButton();
   }
 
@@ -1337,7 +1355,7 @@
         ? `<img class="cart-item-img" src="${esc(item.image_url)}" alt="${esc(item.name)}" />`
         : `<div class="cart-item-img placeholder">tide</div>`;
       const variantLine = item.variant_name
-        ? `${esc(state.lang === 'en' ? 'Flavor' : 'Вкус')}: ${esc(item.variant_name)}`
+        ? `${esc(t('flavor'))}: ${esc(item.variant_name)}`
         : esc(categoryLabel(item.category || ''));
       return `
         <div class="cart-item">
@@ -1454,9 +1472,11 @@
         : ('\u0414\u043e\u0441\u0442\u0430\u0432\u043a\u0430 \u043f\u043e \u0415\u043a\u0430\u0442\u0435\u0440\u0438\u043d\u0431\u0443\u0440\u0433\u0443: ' + money(delivery) + '.');
     }
 
+    const deliveryLabel = deliveryType === 'pickup' ? t('pickup') : t('delivery');
+    const deliveryValue = deliveryType === 'pickup' ? t('free') : (delivery === 0 ? esc(t('deliveryFree')) : money(delivery));
     els.checkoutTotals.innerHTML = `
       <div class="summary-row"><span>${esc(t('subtotal'))}</span><span>${money(subtotal)}</span></div>
-      <div class="summary-row"><span>${esc(t('delivery'))}</span><span>${delivery === 0 ? esc(t('deliveryFree')) : money(delivery)}</span></div>
+      <div class="summary-row"><span>${esc(deliveryLabel)}</span><span>${deliveryValue}</span></div>
       ${service > 0 ? `<div class="summary-row"><span>${esc(t('serviceFee'))}</span><span>${money(service)}</span></div>` : ''}
       <div class="summary-row total"><span>${esc(t('toPay'))}</span><span>${money(total)}</span></div>
       <p class="summary-note" style="margin-bottom:0">${esc(deliveryNote)}</p>
@@ -1881,12 +1901,23 @@
 
   function openChat(prefill) {
     if (!els.chatModal) return;
+    if (els.chatModalTitle) els.chatModalTitle.textContent = (state.lang === 'en' ? 'Chat with ' : '\u0427\u0430\u0442 \u0441 ') + (CFG.SHOP_NAME || 'tide store');
     els.chatModal.classList.remove('hidden');
     document.body.style.overflow = 'hidden';
     if (els.chatTgLink) {
       const username = (state.settings.order_username || CFG.ORDER_USERNAME || 'snaketether').replace(/^@/,'');
-      els.chatTgLink.href = 'https://t.me/' + encodeURIComponent(username);
+      const url = 'https://t.me/' + encodeURIComponent(username);
+      els.chatTgLink.href = url;
       els.chatTgLink.textContent = '@' + username;
+      els.chatTgLink.onclick = (e) => {
+        if (state.tg && (state.tg.openTelegramLink || state.tg.openLink)) {
+          e.preventDefault();
+          try {
+            if (state.tg.openTelegramLink) state.tg.openTelegramLink(url);
+            else state.tg.openLink(url);
+          } catch (_) { window.open(url, '_blank'); }
+        }
+      };
     }
     if (prefill && els.chatInput && !els.chatInput.value) {
       els.chatInput.value = prefill;
@@ -1898,7 +1929,8 @@
   function closeChat() {
     if (!els.chatModal) return;
     els.chatModal.classList.add('hidden');
-    document.body.style.overflow = '';
+    const anyOpen = [els.settingsModal, els.productModal, els.editorModal].some(m => m && !m.classList.contains('hidden'));
+    document.body.style.overflow = anyOpen ? 'hidden' : '';
     syncTelegramBackButton();
     // keep polling running (admin chat may be open) but refresh badge now
     syncChatBadge();
@@ -2045,16 +2077,18 @@
     }
   }
 
-  function openAdminChatForUser(tgUserId, nameHint) {
-    if (!tgUserId) { toast('У этого клиента нет Telegram ID для чата.', true); return; }
+  async function openAdminChatForUser(tgUserId, nameHint) {
+    if (!tgUserId) { toast(t('noTgIdForChat'), true); return; }
     state.adminTab = 'chat';
     state.adminChat.activeThreadId = String(tgUserId);
     showView('adminView');
-    renderAdmin();
+    await renderAdmin();
+    if (els.adminChatTitle) els.adminChatTitle.textContent = nameHint || t('client');
+    if (els.adminChatSub) els.adminChatSub.textContent = 'ID ' + tgUserId;
     // ensure thread appears even if not loaded yet
     const exists = (state.adminChat.threads||[]).some(t => String(t.tg_user_id) === String(tgUserId));
     if (!exists) {
-      state.adminChat.threads = [{ tg_user_id: Number(tgUserId), tg_username: '', first_name: nameHint || 'Клиент', last_name: '', last_message: '', last_message_at: new Date().toISOString(), last_sender: '', unread_for_admin: 0 }].concat(state.adminChat.threads||[]);
+      state.adminChat.threads = [{ tg_user_id: Number(tgUserId), tg_username: '', first_name: nameHint || t('client'), last_name: '', last_message: '', last_message_at: new Date().toISOString(), last_sender: '', unread_for_admin: 0 }].concat(state.adminChat.threads||[]);
       renderAdminChatThreads();
     }
     loadAdminChatMessages(tgUserId);
@@ -2067,7 +2101,7 @@
     if (!sb) {
       const local = JSON.parse(localStorage.getItem('tide_local_orders') || '[]');
       state.orders = local.filter(o => !!o.archived === !!state.ordersArchived);
-      renderOrders();
+      await renderOrders();
       return;
     }
     try {
@@ -2079,14 +2113,14 @@
         orders = (Array.isArray(orders) ? orders : []).filter(o => !!o.archived === !!state.ordersArchived);
       }
       state.orders = Array.isArray(orders) ? orders : [];
-      renderOrders();
+      await renderOrders();
     } catch (e) {
       console.error(e);
       setStatus(els.ordersStatus, t('loadError'));
     }
   }
 
-  function renderOrders() {
+  async function renderOrders() {
     const list = state.orders || [];
     if (list.length === 0) {
       setStatus(els.ordersStatus, state.ordersArchived ? t('noArchivedOrders') : t('noActiveOrders'));
@@ -2346,10 +2380,11 @@
 
   function closeEditor() {
     hide(els.editorModal);
-    document.body.style.overflow = '';
     state.editingProductId = null;
     state.editingVariants = [];
     els.productImageFile.value = '';
+    const anyOpen = [els.settingsModal, els.chatModal, els.productModal].some(m => m && !m.classList.contains('hidden'));
+    document.body.style.overflow = anyOpen ? 'hidden' : '';
     syncTelegramBackButton();
   }
 
@@ -2574,7 +2609,9 @@
       state.settings = { ...state.settings, ...payload };
       els.settingsSaveStatus.textContent = t('settingsSaved');
       toast(t('settingsSaved'));
+      renderHeroNote();
       renderCart();
+      if (els.checkoutView && !els.checkoutView.classList.contains('hidden')) renderCheckoutTotals();
     } catch (err) {
       console.error(err);
       els.settingsSaveStatus.textContent = (state.lang==='en' ? 'Error: ' : '\u041e\u0448\u0438\u0431\u043a\u0430: ') + ((err && err.message) || '');
@@ -2583,7 +2620,7 @@
   }
 
   // ---------- Admin tabs / render ----------
-  function renderAdmin() {
+  async function renderAdmin() {
     // tabs
     document.querySelectorAll('.admin-tab').forEach(btn => {
       btn.classList.toggle('active', btn.getAttribute('data-admin-tab') === state.adminTab);
@@ -2634,7 +2671,7 @@
   }
 
   // ---------- Events ----------
-  function bindEvents() {
+  async function bindEvents() {
     els.cartBtn.addEventListener('click', () => { tgHaptic('selection'); goCart(); });
     els.backToCatalogFromCart.addEventListener('click', goCatalog);
     els.backToCartFromCheckout.addEventListener('click', goCart);
@@ -2709,16 +2746,16 @@
     });
 
     document.querySelectorAll('[data-admin-tab]').forEach(btn => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', async () => {
         state.adminTab = btn.getAttribute('data-admin-tab');
-        renderAdmin();
+        await renderAdmin();
       });
     });
 
     document.querySelectorAll('[data-orders-view]').forEach(btn => {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', async () => {
         state.ordersArchived = btn.getAttribute('data-orders-view') === 'archived';
-        renderAdmin();
+        await renderAdmin();
       });
     });
 
@@ -2746,6 +2783,8 @@
   }
   // ---------- Bootstrap ----------
   async function init() {
+    state.lang = loadLang();
+    state.theme = loadTheme();
     applyTheme();
     applyI18n();
     initTelegram();
@@ -2769,7 +2808,7 @@
     renderTabs();
     renderHeroNote();
     syncCartBadge();
-    bindEvents();
+    await bindEvents();
     showView('catalogView');
 
     await loadSettings();
@@ -2789,3 +2828,4 @@
   }
 
 })();
+

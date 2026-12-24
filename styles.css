@@ -1,4 +1,4 @@
-/* ==========================================
+﻿/* ==========================================
    tide store — styles
    ========================================== */
 :root {
@@ -58,6 +58,7 @@
   box-sizing: border-box;
 }
 
+html[data-theme="dark"] { color-scheme: dark; }
 html, body {
   margin: 0;
   padding: 0;
@@ -146,7 +147,7 @@ a {
   justify-content: space-between;
   gap: 16px;
   padding: 14px 0;
-  background: rgba(243, 243, 243, 0.92);
+  background: var(--header-bg);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
 }
@@ -1972,3 +1973,11 @@ a {
 [data-theme="dark"] .cart-summary, [data-theme="dark"] .checkout-totals { background: var(--surface); }
 [data-theme="dark"] .modal-close { background: var(--surface); color: var(--ink-muted); }
 [data-theme="dark"] .age-card { background: var(--surface); color: var(--ink); }
+
+
+
+[data-theme="dark"] .brand-mark {
+  background: #f0f0f0;
+  color: #111;
+  box-shadow: 0 8px 18px rgba(0,0,0,0.35);
+}
