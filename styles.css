@@ -482,7 +482,28 @@ a {
   pointer-events: none;
 }
 
+:root {
+  --grad-hit: linear-gradient(115deg, #ff2e63 0%, #a13cff 38%, #2f7cff 70%, #ff2e63 100%);
+  --grad-new: linear-gradient(115deg, #8ed63a 0%, #0fa98c 38%, #35c25a 70%, #8ed63a 100%);
+  --grad-sale: linear-gradient(115deg, #ff9f0a 0%, #ff375f 38%, #ff7a18 70%, #ff9f0a 100%);
+  --grad-discount: linear-gradient(115deg, #17181c 0%, #3b2f8f 40%, #1f3a8a 72%, #17181c 100%);
+  --grad-neutral: linear-gradient(115deg, #52525b 0%, #27272a 50%, #52525b 100%);
+}
+
+@keyframes badgeFlow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes badgeSheen {
+  0%, 48% { left: -70%; }
+  100% { left: 140%; }
+}
+
 .badge {
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -495,24 +516,53 @@ a {
   text-transform: uppercase;
   white-space: nowrap;
   color: #fff;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.24);
+  background-image: var(--grad-neutral);
+  background-size: 260% 260%;
+  animation: badgeFlow 5.5s ease-in-out infinite;
   box-shadow: 0 6px 14px rgba(0,0,0,0.14);
   backdrop-filter: blur(4px);
 }
 
+.badge::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -70%;
+  width: 45%;
+  height: 100%;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,0.38), transparent);
+  transform: skewX(-18deg);
+  animation: badgeSheen 4.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
 .badge-new {
-  background: #ea5a5a;
+  background-image: var(--grad-new);
+  animation-duration: 6.2s;
 }
 
 .badge-hit {
-  background: #8a7dff;
+  background-image: var(--grad-hit);
+  animation-duration: 4.8s;
 }
 
 .badge-sale {
-  background: #f0a23a;
+  background-image: var(--grad-sale);
+  animation-duration: 5.4s;
 }
 
 .badge-discount {
-  background: #1a1a1a;
+  background-image: var(--grad-discount);
+  animation-duration: 6.8s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .badge,
+  .badge::after {
+    animation: none;
+  }
+  .badge::after { display: none; }
 }
 
 .product-body {
@@ -2371,6 +2421,8 @@ a {
   pointer-events: none;
 }
 .badge-option span {
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2392,11 +2444,34 @@ a {
 .badge-option input:checked + span {
   color: #fff;
   border-color: transparent;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.24);
+  background-size: 260% 260%;
   box-shadow: 0 6px 14px rgba(0, 0, 0, 0.14);
+  animation: badgeFlow 5.5s ease-in-out infinite;
 }
-.badge-option-hit input:checked + span { background: #8a7dff; }
-.badge-option-new input:checked + span { background: #ea5a5a; }
-.badge-option-sale input:checked + span { background: #f0a23a; }
+.badge-option input:checked + span::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -70%;
+  width: 45%;
+  height: 100%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.38), transparent);
+  transform: skewX(-18deg);
+  animation: badgeSheen 4.6s ease-in-out infinite;
+  pointer-events: none;
+}
+.badge-option-hit input:checked + span { background-image: var(--grad-hit); animation-duration: 4.8s; }
+.badge-option-new input:checked + span { background-image: var(--grad-new); animation-duration: 6.2s; }
+.badge-option-sale input:checked + span { background-image: var(--grad-sale); animation-duration: 5.4s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .badge-option input:checked + span,
+  .badge-option input:checked + span::after {
+    animation: none;
+  }
+  .badge-option input:checked + span::after { display: none; }
+}
 .sale-hint {
   margin: -8px 0 0;
   line-height: 1.45;
