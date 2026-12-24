@@ -75,6 +75,20 @@
           <p class="hero-kicker" data-i18n="catalogKicker">Каталог</p>
           <h1 data-i18n="heroTitle">Выбери своё</h1>
           <p class="hero-note" id="heroNote">Доставка по Екатеринбургу · от 1000 ₽ бесплатно</p>
+          <div id="storeInfo" class="store-info hidden"></div>
+        </div>
+
+        <div class="catalog-tools">
+          <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input type="search" id="catalogSearch" class="search-input" placeholder="Поиск по каталогу..." data-i18n-placeholder="searchPlaceholder" autocomplete="off" />
+            <button type="button" id="catalogSearchClear" class="search-clear hidden" aria-label="Очистить поиск" data-i18n-aria="searchClear">×</button>
+          </div>
+          <button type="button" id="favoritesToggle" class="fav-toggle" aria-pressed="false">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+            <span data-i18n="favorites">Избранное</span>
+            <span id="favoritesCount" class="fav-count hidden">0</span>
+          </button>
         </div>
 
         <div class="tabs-wrap">
@@ -145,6 +159,7 @@
           <div id="checkoutTotals" class="checkout-totals"></div>
 
           <p class="form-note" data-i18n="checkoutNote">После оформления заказ сохранится в системе, а вам откроется чат с продавцом с готовым текстом заказа.</p>
+          <div id="checkoutStoreInfo" class="store-info store-info-inline hidden"></div>
           <button type="submit" class="btn btn-primary btn-full" id="submitOrderBtn" data-i18n="placeOrder">Оформить заказ</button>
         </form>
       </section>
@@ -159,6 +174,7 @@
             <a id="successTgLink" class="btn btn-primary btn-full" href="#" target="_blank" rel="noopener" data-i18n="openSellerTg">Открыть чат с продавцом в Telegram</a>
             <button id="successOpenChatBtn" class="btn btn-ghost btn-full" data-i18n="openInAppChat">Чат внутри магазина</button>
             <button id="successCopyBtn" class="btn btn-ghost btn-full" data-i18n="copyOrderText">Скопировать текст заказа</button>
+            <button id="successRepeatBtn" class="btn btn-ghost btn-full" data-i18n="repeatLastOrder">Повторить заказ</button>
             <button id="successBackBtn" class="btn btn-ghost btn-full" data-i18n="backToCatalog">Вернуться в каталог</button>
           </div>
         </div>
@@ -226,6 +242,14 @@
               <div id="adminChatMessages" class="chat-messages chat-messages-admin">
                 <div class="chat-empty" data-i18n="chatNotSelected">Пока чат не выбран.</div>
               </div>
+              <div class="chat-quick admin-quick" id="adminQuickReplies">
+                <button type="button" class="chip-btn" data-admin-quick data-i18n="adminQuickHello">Здравствуйте! Чем могу помочь?</button>
+                <button type="button" class="chip-btn" data-admin-quick data-i18n="adminQuickAccepted">Заказ принят, скоро свяжемся.</button>
+                <button type="button" class="chip-btn" data-admin-quick data-i18n="adminQuickReady">Заказ готов, можно забирать.</button>
+                <button type="button" class="chip-btn" data-admin-quick data-i18n="adminQuickOnWay">Курьер выехал, ожидайте доставку.</button>
+                <button type="button" class="chip-btn" data-admin-quick data-i18n="adminQuickClarify">Уточните, пожалуйста, детали.</button>
+                <button type="button" class="chip-btn" data-admin-quick data-i18n="adminQuickThanks">Спасибо за заказ!</button>
+              </div>
               <form id="adminChatForm" class="chat-compose" autocomplete="off">
                 <input id="adminChatInput" class="chat-input" type="text" maxlength="1000" placeholder="Ответ клиенту..." data-i18n-placeholder="adminChatPlaceholder" />
                 <button class="btn btn-primary chat-send" type="submit" id="adminChatSendBtn" data-i18n="send">Отправить</button>
@@ -253,6 +277,16 @@
               <span data-i18n="orderUsernameLabel">Telegram для заказов (username без @)</span>
               <input type="text" id="settingOrderUsername" />
             </label>
+            <div class="field-row">
+              <label class="field">
+                <span data-i18n="workingHoursLabel">Часы работы</span>
+                <input type="text" id="settingWorkingHours" maxlength="120" placeholder="Ежедневно 10:00–22:00" data-i18n-placeholder="workingHoursPh" />
+              </label>
+              <label class="field">
+                <span data-i18n="deliveryEtaLabel">Время доставки</span>
+                <input type="text" id="settingDeliveryEta" maxlength="120" placeholder="Доставка 30–60 минут" data-i18n-placeholder="deliveryEtaPh" />
+              </label>
+            </div>
             <button type="submit" class="btn btn-primary" data-i18n="saveSettings">Сохранить настройки</button>
             <p id="settingsSaveStatus" class="muted"></p>
             <p class="status muted" data-i18n="settingsChatHint">Чат в приложении работает после применения supabase-chat.sql в Supabase.</p>
@@ -312,6 +346,7 @@
         <p class="eyebrow" data-i18n="supportEyebrow">Поддержка</p>
         <h3 id="chatModalTitle">Чат с tide store</h3>
         <p class="muted small" id="chatModalSub" data-i18n="chatModalSub">Напишите вопрос по заказу, наличию или доставке. Ответ придёт здесь.</p>
+        <div id="chatStoreInfo" class="store-info store-info-inline hidden"></div>
       </div>
       <div id="chatMessages" class="chat-messages">
         <div class="chat-empty" data-i18n="chatLoading">Загрузка чата...</div>

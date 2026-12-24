@@ -10,6 +10,9 @@
   const STORAGE_AGE_KEY = 'tide_age_ok_v1';
   const STORAGE_LANG_KEY = 'tide_lang_v1';
   const STORAGE_THEME_KEY = 'tide_theme_v1';
+  const STORAGE_FAVORITES_KEY = 'tide_favorites_v1';
+  const STORAGE_LAST_ORDER_KEY = 'tide_last_order_v1';
+  const LOW_STOCK_THRESHOLD = 3;
 
   const I18N = {
     ru: {
@@ -222,6 +225,32 @@
       category_liquids: 'Жидкости',
       category_pod: 'POD-системы',
       category_chew: 'Жевательный табак',
+      searchPlaceholder: 'Поиск по названию или описанию...',
+      searchClear: 'Очистить поиск',
+      favorites: 'Избранное',
+      favoritesEmpty: 'В избранном пока пусто. Нажмите ♥ на товаре, чтобы добавить его сюда.',
+      addToFavorites: 'В избранное',
+      removeFromFavorites: 'Убрать из избранного',
+      searchNoResults: 'Ничего не найдено по запросу «{q}».',
+      lowStockBadge: 'Заканчивается',
+      lowStockLeft: 'Осталось {n} шт.',
+      workingHoursLabel: 'Часы работы',
+      workingHoursPh: 'Ежедневно 10:00–22:00',
+      deliveryEtaLabel: 'Время доставки',
+      deliveryEtaPh: 'Доставка 30–60 минут',
+      defaultWorkingHours: 'Ежедневно 10:00–22:00',
+      defaultDeliveryEta: 'Доставка 30–60 минут',
+      statusAutoMessage: 'Заказ №{short}: статус — «{status}».',
+      repeatOrder: 'Повторить заказ',
+      repeatLastOrder: 'Повторить последний заказ',
+      repeatAdded: 'Товары из заказа добавлены в корзину',
+      repeatNothing: 'Товары из этого заказа сейчас недоступны',
+      adminQuickHello: 'Здравствуйте! Чем могу помочь?',
+      adminQuickAccepted: 'Заказ принят, скоро свяжемся.',
+      adminQuickReady: 'Заказ готов, можно забирать.',
+      adminQuickOnWay: 'Курьер выехал, ожидайте доставку.',
+      adminQuickClarify: 'Уточните, пожалуйста, детали.',
+      adminQuickThanks: 'Спасибо за заказ!',
     },
     en: {
       city: 'Yekaterinburg',
@@ -433,6 +462,32 @@
       category_liquids: 'Liquids',
       category_pod: 'POD systems',
       category_chew: 'Chewable tobacco',
+      searchPlaceholder: 'Search by name or description...',
+      searchClear: 'Clear search',
+      favorites: 'Favorites',
+      favoritesEmpty: 'No favorites yet. Tap ♥ on a product to save it here.',
+      addToFavorites: 'Add to favorites',
+      removeFromFavorites: 'Remove from favorites',
+      searchNoResults: 'Nothing found for “{q}”.',
+      lowStockBadge: 'Low stock',
+      lowStockLeft: 'Only {n} left',
+      workingHoursLabel: 'Working hours',
+      workingHoursPh: 'Daily 10:00–22:00',
+      deliveryEtaLabel: 'Delivery ETA',
+      deliveryEtaPh: 'Delivery in 30–60 minutes',
+      defaultWorkingHours: 'Daily 10:00–22:00',
+      defaultDeliveryEta: 'Delivery 30–60 minutes',
+      statusAutoMessage: 'Order #{short}: status — “{status}”.',
+      repeatOrder: 'Repeat order',
+      repeatLastOrder: 'Repeat last order',
+      repeatAdded: 'Order items added to cart',
+      repeatNothing: 'Items from this order are currently unavailable',
+      adminQuickHello: 'Hello! How can I help?',
+      adminQuickAccepted: 'Order received, we will contact you soon.',
+      adminQuickReady: 'Your order is ready for pickup.',
+      adminQuickOnWay: 'The courier is on the way.',
+      adminQuickClarify: 'Could you please clarify the details?',
+      adminQuickThanks: 'Thank you for your order!',
     }
   };
 
@@ -451,8 +506,14 @@
       free_from: toInt(CFG.DEFAULT_FREE_FROM, 1000),
       service_fee: toInt(CFG.DEFAULT_SERVICE_FEE, 0),
       order_username: (CFG.ORDER_USERNAME || 'snaketether').replace(/^@/, ''),
+      working_hours: '',
+      delivery_eta: '',
     },
     activeCategory: CATEGORIES[0],
+    searchQuery: '',
+    showFavoritesOnly: false,
+    favorites: loadFavorites(),
+    lastOrder: loadLastOrder(),
     cart: loadCart(),
     lang: loadLang(),
     theme: loadTheme(),
@@ -531,6 +592,15 @@
     settingsModalClose: $('settingsModalClose'),
     heroNote: $('heroNote'),
     brandCity: $('brandCity'),
+    storeInfo: $('storeInfo'),
+    checkoutStoreInfo: $('checkoutStoreInfo'),
+    chatStoreInfo: $('chatStoreInfo'),
+    catalogSearch: $('catalogSearch'),
+    catalogSearchClear: $('catalogSearchClear'),
+    favoritesToggle: $('favoritesToggle'),
+    favoritesCount: $('favoritesCount'),
+    successRepeatBtn: $('successRepeatBtn'),
+    adminQuickReplies: $('adminQuickReplies'),
     // chat
     chatBtn: $('chatBtn'),
     chatBadge: $('chatBadge'),
@@ -575,6 +645,8 @@
     settingFreeFrom: $('settingFreeFrom'),
     settingServiceFee: $('settingServiceFee'),
     settingOrderUsername: $('settingOrderUsername'),
+    settingWorkingHours: $('settingWorkingHours'),
+    settingDeliveryEta: $('settingDeliveryEta'),
     settingsSaveStatus: $('settingsSaveStatus'),
     editorModal: $('editorModal'),
     editorModalBackdrop: $('editorModalBackdrop'),
@@ -726,6 +798,8 @@
     updateDeliveryLabels();
     syncSettingsControls();
     renderHeroNote();
+    renderStoreInfo();
+    updateFavoritesUI();
     renderTabs();
     renderProducts();
     if (!els.cartView.classList.contains('hidden')) renderCart();
@@ -846,6 +920,61 @@
   }
   function saveCart() {
     localStorage.setItem(STORAGE_CART_KEY, JSON.stringify(state.cart));
+  }
+  function loadFavorites() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(STORAGE_FAVORITES_KEY) || '[]');
+      return Array.isArray(arr) ? arr.map(String) : [];
+    } catch (_) { return []; }
+  }
+  function saveFavorites() {
+    try { localStorage.setItem(STORAGE_FAVORITES_KEY, JSON.stringify(state.favorites || [])); } catch (_) {}
+  }
+  function isFavorite(productId) {
+    return (state.favorites || []).map(String).includes(String(productId));
+  }
+  function loadLastOrder() {
+    try {
+      const v = JSON.parse(localStorage.getItem(STORAGE_LAST_ORDER_KEY) || 'null');
+      return v && Array.isArray(v.items) && v.items.length ? v : null;
+    } catch (_) { return null; }
+  }
+  function saveLastOrder(snapshot) {
+    state.lastOrder = snapshot || null;
+    try {
+      if (snapshot) localStorage.setItem(STORAGE_LAST_ORDER_KEY, JSON.stringify(snapshot));
+      else localStorage.removeItem(STORAGE_LAST_ORDER_KEY);
+    } catch (_) {}
+  }
+  function favoritesCount() {
+    return (state.favorites || []).filter(id => state.products.some(p => p && String(p.id) === String(id))).length;
+  }
+  function updateFavoritesUI() {
+    if (els.favoritesToggle) {
+      els.favoritesToggle.classList.toggle('active', !!state.showFavoritesOnly);
+      els.favoritesToggle.setAttribute('aria-pressed', state.showFavoritesOnly ? 'true' : 'false');
+    }
+    if (els.favoritesCount) {
+      const n = favoritesCount();
+      els.favoritesCount.textContent = String(n);
+      els.favoritesCount.classList.toggle('hidden', n <= 0);
+    }
+    if (els.catalogSearchClear) {
+      els.catalogSearchClear.classList.toggle('hidden', !(state.searchQuery || '').trim());
+    }
+  }
+  function toggleFavorite(productId) {
+    const id = String(productId || '');
+    if (!id) return;
+    const idx = state.favorites.findIndex(x => String(x) === id);
+    if (idx >= 0) state.favorites.splice(idx, 1);
+    else state.favorites.push(id);
+    saveFavorites();
+    updateFavoritesUI();
+    renderTabs();
+    renderProducts();
+    if (modalProduct && String(modalProduct.id) === id && !els.productModal.classList.contains('hidden')) renderProductModal();
+    tgHaptic('selection');
   }
   function cartCount() {
     return state.cart.reduce((s, i) => s + toInt(i.qty, 0), 0);
@@ -1024,15 +1153,40 @@
 
   // ---------- Catalog ----------
   function renderTabs() {
+    const searching = !!state.searchQuery.trim();
     els.categoryTabs.innerHTML = CATEGORIES.map(cat => `
-      <button class="tab-btn ${cat === state.activeCategory ? 'active' : ''}" data-cat="${esc(cat)}">${esc(categoryLabel(cat))}</button>
+      <button class="tab-btn ${(!state.showFavoritesOnly && !searching && cat === state.activeCategory) ? 'active' : ''}" data-cat="${esc(cat)}">${esc(categoryLabel(cat))}</button>
     `).join('');
     els.categoryTabs.querySelectorAll('[data-cat]').forEach(btn => {
       btn.addEventListener('click', () => {
         state.activeCategory = btn.getAttribute('data-cat');
+        state.showFavoritesOnly = false;
+        state.searchQuery = '';
+        if (els.catalogSearch) els.catalogSearch.value = '';
+        updateFavoritesUI();
         renderTabs();
         renderProducts();
       });
+    });
+  }
+
+  function renderStoreInfo() {
+    const hours = String(state.settings.working_hours || '').trim() || t('defaultWorkingHours');
+    const eta = String(state.settings.delivery_eta || '').trim() || t('defaultDeliveryEta');
+    const html = `
+      <span class="info-chip">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <span>${esc(hours)}</span>
+      </span>
+      <span class="info-chip">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>
+        <span>${esc(eta)}</span>
+      </span>
+    `;
+    [els.storeInfo, els.checkoutStoreInfo, els.chatStoreInfo].forEach(el => {
+      if (!el) return;
+      el.innerHTML = html;
+      el.classList.remove('hidden');
     });
   }
 
@@ -1051,8 +1205,22 @@
   }
 
   function getVisibleProducts() {
+    const q = state.searchQuery.trim().toLowerCase();
     return state.products
-      .filter(p => p && p.is_active && p.category === state.activeCategory)
+      .filter(p => {
+        if (!p || !p.is_active) return false;
+        if (state.showFavoritesOnly) {
+          if (!isFavorite(p.id)) return false;
+        } else if (!q) {
+          if (p.category !== state.activeCategory) return false;
+        }
+        if (q) {
+          const hay = [p.name, p.description, p.badge, categoryLabel(p.category)]
+            .map(v => String(v || '').toLowerCase()).join(' ');
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      })
       .sort((a, b) => toInt(a.sort_order, 100) - toInt(b.sort_order, 100) || String(a.name).localeCompare(String(b.name)));
   }
 
@@ -1062,12 +1230,18 @@
       setStatus(els.catalogStatus, t('loadingProducts'));
       show(els.catalogStatus);
       els.productsGrid.innerHTML = '';
+      updateFavoritesUI();
       return;
     }
     if (items.length === 0) {
-      setStatus(els.catalogStatus, t('emptyProducts'));
+      const q = state.searchQuery.trim();
+      let msg = t('emptyProducts');
+      if (q) msg = t('searchNoResults', { q });
+      else if (state.showFavoritesOnly) msg = t('favoritesEmpty');
+      setStatus(els.catalogStatus, msg);
       show(els.catalogStatus);
       els.productsGrid.innerHTML = '';
+      updateFavoritesUI();
       return;
     }
     hide(els.catalogStatus);
@@ -1081,6 +1255,14 @@
         quickAddToCart(btn.getAttribute('data-add-product'));
       });
     });
+    els.productsGrid.querySelectorAll('[data-fav]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        toggleFavorite(btn.getAttribute('data-fav'));
+      });
+    });
+    updateFavoritesUI();
   }
 
   function badgeClass(badge) {
@@ -1097,6 +1279,7 @@
     const available = productIsAvailable(p);
     const stock = availableStock(p);
     const inCart = state.cart.some(i => String(i.product_id) === String(p.id));
+    const isFav = isFavorite(p.id);
     const oldPrice = toInt(p.old_price, 0);
     const hasDiscount = oldPrice > 0 && oldPrice > toInt(p.price, 0);
     const discountPct = hasDiscount ? Math.round((1 - toInt(p.price,0) / oldPrice) * 100) : 0;
@@ -1106,9 +1289,12 @@
     const img = p.image_url
       ? `<img src="${esc(p.image_url)}" alt="${esc(p.name)}" loading="lazy" />`
       : `<div class="product-placeholder">${esc(p.name)}</div>`;
+    const lowStock = available && stock > 0 && stock <= LOW_STOCK_THRESHOLD;
     const stockText = !available
       ? `<div class="product-stock out">${esc(t('outOfStock'))}</div>`
-      : (stock > 0 ? `<div class="product-stock">${esc(t('inStock'))}: ${stock}</div>` : `<div class="product-stock">${esc(t('inStock'))}</div>`);
+      : (stock > 0
+          ? `<div class="product-stock ${lowStock ? 'low' : ''}">${esc(lowStock ? t('lowStockLeft', { n: stock }) : (t('inStock') + ': ' + stock))}</div>`
+          : `<div class="product-stock">${esc(t('inStock'))}</div>`);
 
     const btnLabel = !available ? t('outOfStock') : (hasVariants ? t('choose') : (inCart ? t('inCartBtn') : t('add')));
     const btnClass = !available ? 'btn btn-add' : (hasVariants ? 'btn btn-add' : (inCart ? 'btn btn-add in-cart' : 'btn btn-add'));
@@ -1117,12 +1303,16 @@
       : (hasVariants
           ? `data-open-product="${esc(p.id)}"`
           : `data-add-product="${esc(p.id)}"`);
+    const favLabel = isFav ? t('removeFromFavorites') : t('addToFavorites');
 
     return `
       <article class="product-card">
         <div class="product-media" data-open-product="${esc(p.id)}">
           ${badge}
           ${img}
+          <button type="button" class="fav-btn ${isFav ? 'active' : ''}" data-fav="${esc(p.id)}" aria-label="${esc(favLabel)}" title="${esc(favLabel)}">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+          </button>
         </div>
         <div class="product-body">
           <h3 class="product-name">${esc(p.name)}</h3>
@@ -1172,6 +1362,8 @@
     const selected = hasVariants ? vars.find(v => String(v.id) === String(modalVariantId)) : null;
     const available = hasVariants ? (selected && selected.in_stock && toInt(selected.stock_qty,0) > 0) : productIsAvailable(p);
     const stock = hasVariants ? (selected ? toInt(selected.stock_qty,0) : 0) : availableStock(p);
+    const isFav = isFavorite(p.id);
+    const lowStock = available && stock > 0 && stock <= LOW_STOCK_THRESHOLD;
     const img = p.image_url
       ? `<img src="${esc(p.image_url)}" alt="${esc(p.name)}" />`
       : `<div class="product-placeholder" style="height:100%">${esc(p.name)}</div>`;
@@ -1191,15 +1383,21 @@
 
     const stockLine = !available
       ? `<p class="product-stock out">${esc(t('outOfStock'))}</p>`
-      : `<p class="product-stock">${esc(t('inStock'))}: ${stock}</p>`;
+      : `<p class="product-stock ${lowStock ? 'low' : ''}">${esc(lowStock ? t('lowStockLeft', { n: stock }) : (t('inStock') + ': ' + stock))}</p>`;
     const oldPrice = toInt(p.old_price, 0);
     const hasDiscount = oldPrice > 0 && oldPrice > toInt(p.price, 0);
+    const favLabel = isFav ? t('removeFromFavorites') : t('addToFavorites');
 
     els.productModalContent.innerHTML = `
       <div class="detail">
         <div class="detail-media">${img}</div>
         <div class="detail-info">
-          <div class="detail-category">${esc(categoryLabel(p.category))}</div>
+          <div class="detail-cat-row">
+            <div class="detail-category">${esc(categoryLabel(p.category))}</div>
+            <button type="button" class="fav-btn fav-btn-inline ${isFav ? 'active' : ''}" data-modal-fav="${esc(p.id)}" aria-label="${esc(favLabel)}" title="${esc(favLabel)}">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+            </button>
+          </div>
           <h2 class="detail-name">${esc(p.name)}</h2>
           <p class="detail-desc">${esc(p.description || t('noDesc'))}</p>
           <div class="detail-price">
@@ -1230,6 +1428,9 @@
       });
     });
 
+    const modalFav = els.productModalContent.querySelector('[data-modal-fav]');
+    if (modalFav) modalFav.addEventListener('click', () => toggleFavorite(modalFav.getAttribute('data-modal-fav')));
+
     const minus = $('modalQtyMinus');
     const plus = $('modalQtyPlus');
     const qtyVal = $('modalQtyValue');
@@ -1258,7 +1459,7 @@
     addToCart(productId, null, 1);
   }
 
-  function addToCart(productId, variantId, qty) {
+  function addToCart(productId, variantId, qty, opts = {}) {
     const p = productById(productId);
     if (!p) return;
     const vars = activeVariantsFor(p.id);
@@ -1300,8 +1501,10 @@
     saveCart();
     syncCartBadge();
     renderProducts();
-    tgHaptic('impact', 'light');
-    toast(t('addedToCart'));
+    if (!(opts && opts.silent)) {
+      tgHaptic('impact', 'light');
+      toast(t('addedToCart'));
+    }
   }
 
   function setCartQty(key, qty) {
@@ -1329,6 +1532,40 @@
     syncCartBadge();
   }
 
+  function repeatLastOrder() {
+    const snapshot = state.lastOrder;
+    if (!snapshot || !Array.isArray(snapshot.items) || !snapshot.items.length) {
+      toast(t('repeatNothing'), true);
+      return;
+    }
+    let added = 0;
+    snapshot.items.forEach(it => {
+      const p = productById(it.product_id);
+      if (!p || !p.is_active) return;
+      const vars = activeVariantsFor(p.id);
+      let variantId = null;
+      if (vars.length > 0) {
+        let v = it.variant_id ? vars.find(x => String(x.id) === String(it.variant_id)) : null;
+        if (!v && it.variant_name) v = vars.find(x => String(x.name) === String(it.variant_name));
+        if (!v || !(v.in_stock && toInt(v.stock_qty, 0) > 0)) return;
+        variantId = v.id;
+      } else if (!productIsAvailable(p)) {
+        return;
+      }
+      addToCart(p.id, variantId, Math.max(1, toInt(it.qty, 1)), { silent: true });
+      added++;
+    });
+    if (!added) {
+      toast(t('repeatNothing'), true);
+      return;
+    }
+    syncCartBadge();
+    renderProducts();
+    tgHaptic('notify', 'success');
+    toast(t('repeatAdded'));
+    goCart();
+  }
+
   function syncCartBadge() {
     const n = cartCount();
     els.cartCount.textContent = String(n);
@@ -1337,16 +1574,22 @@
   // ---------- Cart render ----------
   function renderCart() {
     if (state.cart.length === 0) {
+      const canRepeat = !!(state.lastOrder && Array.isArray(state.lastOrder.items) && state.lastOrder.items.length);
       els.cartItems.innerHTML = `
         <div class="empty-state">
           <h3>${esc(t('cartEmpty'))}</h3>
           <p>${esc(t('cartEmptyHint'))}</p>
-          <button class="btn btn-primary" id="emptyCartToCatalog">${esc(t('goToCatalog'))}</button>
+          <div class="empty-state-actions">
+            <button class="btn btn-primary" id="emptyCartToCatalog">${esc(t('goToCatalog'))}</button>
+            ${canRepeat ? `<button class="btn btn-ghost" id="emptyCartRepeatBtn">${esc(t('repeatLastOrder'))}</button>` : ''}
+          </div>
         </div>
       `;
       els.cartSummary.innerHTML = '';
       const btn = $('emptyCartToCatalog');
       if (btn) btn.addEventListener('click', goCatalog);
+      const repeatBtn = $('emptyCartRepeatBtn');
+      if (repeatBtn) repeatBtn.addEventListener('click', repeatLastOrder);
       return;
     }
 
@@ -1580,6 +1823,13 @@
         localStorage.setItem('tide_local_orders', JSON.stringify(local));
       }
 
+      state.lastOrder = {
+        id: savedOrder.id || '',
+        created_at: savedOrder.created_at || new Date().toISOString(),
+        items: orderPayload.items.map(i => ({ ...i })),
+      };
+      saveLastOrder(state.lastOrder);
+
       const short = shortId(savedOrder.id);
       const message = buildOrderMessage({ ...savedOrder, short_id: short });
       const username = (state.settings.order_username || CFG.ORDER_USERNAME || 'snaketether').replace(/^@/, '');
@@ -1637,8 +1887,11 @@
         if (v.order_username) state.settings.order_username = String(v.order_username).replace(/^@/, '');
         if (v.currency) state.settings.currency = v.currency;
         if (v.name) state.settings.name = v.name;
+        if (v.working_hours !== undefined) state.settings.working_hours = String(v.working_hours || '');
+        if (v.delivery_eta !== undefined) state.settings.delivery_eta = String(v.delivery_eta || '');
       }
       renderHeroNote();
+      renderStoreInfo();
     } catch (e) {
       console.warn('loadSettings error', e);
     }
@@ -2133,9 +2386,24 @@
       sel.addEventListener('change', async () => {
         const id = sel.getAttribute('data-order-status');
         const status = sel.value;
+        const prevOrder = state.orders.find(x => String(x.id) === String(id));
+        const prevStatus = prevOrder ? (prevOrder.status || 'new') : null;
         sel.disabled = true;
         try {
           await adminRpc('admin_update_order_status', { p_order_id: id, p_status: status });
+          if (prevOrder && prevOrder.customer_tg_id && prevStatus !== status) {
+            const statusLabel = status === 'new' ? t('statusNew') : status === 'done' ? t('statusDone') : status === 'canceled' ? t('statusCanceled') : status;
+            const autoText = t('statusAutoMessage', { short: shortId(prevOrder.id), status: statusLabel });
+            try {
+              await adminRpc('admin_send_chat_message', { p_thread_id: Number(prevOrder.customer_tg_id), p_text: autoText });
+              if (state.adminChat.activeThreadId && String(state.adminChat.activeThreadId) === String(prevOrder.customer_tg_id)) {
+                loadAdminChatMessages(prevOrder.customer_tg_id, { silent: true });
+              }
+              loadAdminChatThreads({ silent: true });
+            } catch (autoErr) {
+              console.warn('status auto message failed', autoErr);
+            }
+          }
           toast(state.lang==='en'?'Status updated':'\u0421\u0442\u0430\u0442\u0443\u0441 \u043e\u0431\u043d\u043e\u0432\u043b\u0451\u043d');
           await loadOrders();
           if (state.adminTab === 'products') await loadAdminProducts();
@@ -2285,6 +2553,7 @@
       const stockLabel = vars.length > 0
         ? ((state.lang==='en' ? 'Stock: ' : '\u041e\u0441\u0442\u0430\u0442\u043e\u043a: ') + stock + ' (' + vars.length + (state.lang==='en' ? ' variants)' : ' \u0432\u043a\u0443\u0441\u043e\u0432)'))
         : ((state.lang==='en' ? 'Stock: ' : '\u041e\u0441\u0442\u0430\u0442\u043e\u043a: ') + stock);
+      const lowStock = stock > 0 && stock <= LOW_STOCK_THRESHOLD;
       const img = p.image_url
         ? '<img class="admin-product-thumb" src="' + esc(p.image_url) + '" alt="">'
         : '<div class="admin-product-thumb placeholder">' + esc(state.lang==='en'?'photo':'\u0444\u043e\u0442\u043e') + '</div>';
@@ -2299,6 +2568,7 @@
               <span>${esc(stockLabel)}</span>
               <span class="pill ${p.is_active ? 'green' : 'gray'}">${p.is_active ? esc(state.lang==='en'?'In catalog':'\u0412 \u043a\u0430\u0442\u0430\u043b\u043e\u0433\u0435') : esc(t('hidden'))}</span>
               ${!p.in_stock ? '<span class="pill red">' + esc(t('outOfStock')) + '</span>' : ''}
+              ${lowStock ? '<span class="pill amber">' + esc(t('lowStockBadge')) + ': ' + stock + '</span>' : ''}
             </div>
           </div>
           <div class="admin-product-actions">
@@ -2589,6 +2859,8 @@
     els.settingFreeFrom.value = toInt(state.settings.free_from, 0);
     els.settingServiceFee.value = toInt(state.settings.service_fee, 0);
     els.settingOrderUsername.value = (state.settings.order_username || '').replace(/^@/, '');
+    if (els.settingWorkingHours) els.settingWorkingHours.value = state.settings.working_hours || '';
+    if (els.settingDeliveryEta) els.settingDeliveryEta.value = state.settings.delivery_eta || '';
   }
 
   async function saveSettings(e) {
@@ -2601,6 +2873,8 @@
       free_from: Math.max(0, toInt(els.settingFreeFrom.value, 0)),
       service_fee: Math.max(0, toInt(els.settingServiceFee.value, 0)),
       order_username: (els.settingOrderUsername.value || '').trim().replace(/^@/, '') || 'snaketether',
+      working_hours: (els.settingWorkingHours ? els.settingWorkingHours.value : '').trim().slice(0, 120),
+      delivery_eta: (els.settingDeliveryEta ? els.settingDeliveryEta.value : '').trim().slice(0, 120),
     };
 
     els.settingsSaveStatus.textContent = state.lang==='en' ? 'Saving...' : '\u0421\u043e\u0445\u0440\u0430\u043d\u044f\u0435\u043c...';
@@ -2610,6 +2884,7 @@
       els.settingsSaveStatus.textContent = t('settingsSaved');
       toast(t('settingsSaved'));
       renderHeroNote();
+      renderStoreInfo();
       renderCart();
       if (els.checkoutView && !els.checkoutView.classList.contains('hidden')) renderCheckoutTotals();
     } catch (err) {
@@ -2694,6 +2969,35 @@
       inp.addEventListener('change', () => { if (inp.checked) setTheme(inp.value); });
     });
 
+    // Catalog: search + favorites
+    if (els.catalogSearch) {
+      els.catalogSearch.addEventListener('input', () => {
+        state.searchQuery = els.catalogSearch.value || '';
+        updateFavoritesUI();
+        renderTabs();
+        renderProducts();
+      });
+    }
+    if (els.catalogSearchClear) {
+      els.catalogSearchClear.addEventListener('click', () => {
+        state.searchQuery = '';
+        if (els.catalogSearch) { els.catalogSearch.value = ''; els.catalogSearch.focus(); }
+        updateFavoritesUI();
+        renderTabs();
+        renderProducts();
+      });
+    }
+    if (els.favoritesToggle) {
+      els.favoritesToggle.addEventListener('click', () => {
+        state.showFavoritesOnly = !state.showFavoritesOnly;
+        tgHaptic('selection');
+        updateFavoritesUI();
+        renderTabs();
+        renderProducts();
+      });
+    }
+    if (els.successRepeatBtn) els.successRepeatBtn.addEventListener('click', repeatLastOrder);
+
     // Chat
     if (els.chatBtn) els.chatBtn.addEventListener('click', () => { tgHaptic('selection'); openChat(); });
     if (els.chatModalBackdrop) els.chatModalBackdrop.addEventListener('click', closeChat);
@@ -2710,6 +3014,14 @@
     // Admin chat
     if (els.refreshChatsBtn) els.refreshChatsBtn.addEventListener('click', () => loadAdminChatThreads());
     if (els.adminChatForm) els.adminChatForm.addEventListener('submit', async (e) => { e.preventDefault(); await sendAdminChatMessage(); });
+    document.querySelectorAll('[data-admin-quick]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (!els.adminChatInput) return;
+        els.adminChatInput.value = (btn.textContent || '').trim();
+        els.adminChatInput.focus();
+        try { els.adminChatInput.setSelectionRange(els.adminChatInput.value.length, els.adminChatInput.value.length); } catch (_) {}
+      });
+    });
 
     document.querySelectorAll('input[name="deliveryType"]').forEach(r => {
       r.addEventListener('change', () => { syncAddressVisibility(); renderCheckoutTotals(); updateDeliveryLabels(); });
