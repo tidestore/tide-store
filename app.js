@@ -16,6 +16,9 @@
   const SALE_CATEGORY_KEY = '__sale__';
   const SALE_MIN_DISCOUNT_PCT = 20;
   const BADGE_ORDER = ['HIT', 'NEW', 'SALE'];
+  const DEFAULT_ACCENT = '#2F6BFF';
+  const ACCENT_PRESETS = ['#2F6BFF', '#0F9F6E', '#C07A12', '#D64545', '#8B5CF6'];
+  const HOME_COLLECTIONS = ['hit', 'new', 'discount'];
 
   const I18N = {
     ru: {
@@ -299,6 +302,77 @@
       reviewsUrlPh: 'https://t.me/...',
       reviewsUrlHint: 'Кнопка «Отзывы» в ответе бота на /start. Если пусто — используется канал по умолчанию.',
       reviewsUrlInvalid: 'Ссылка должна начинаться с https://',
+      // Redesign v11 — navigation / home / catalog / profile
+      mainNav: 'Основная навигация',
+      navHome: 'Главная',
+      navCatalog: 'Каталог',
+      navCart: 'Корзина',
+      navFavorites: 'Избранное',
+      navProfile: 'Профиль',
+      searchTitle: 'Поиск по каталогу',
+      homeHeroMeta: 'Екатеринбург · 18+',
+      homeHeroLead: 'Витрина вкусов и расходников в Екатеринбурге. Без лишнего шума — только актуальное наличие и честные цены.',
+      openCatalog: 'Смотреть каталог',
+      browseEyebrow: 'Навигация',
+      categoriesTitle: 'Категории',
+      homeViewAll: 'Весь каталог',
+      homeEditorialTitle: 'Доставка по Екатеринбургу',
+      homeEditorialText: 'Курьером за 30–60 минут или самовывозом. Наличие, цены и скидки обновляются из каталога магазина.',
+      homeHitTitle: 'Хиты',
+      homeNewTitle: 'Новинки',
+      homeDiscountTitle: 'Со скидкой',
+      homeSectionEmpty: 'В этой подборке пока пусто.',
+      homeLoading: 'Собираем витрину...',
+      homeAllProducts: 'В каталоге',
+      catalogAll: 'Все товары',
+      catalogCount: 'Товаров: {n}',
+      catalogCollectionHint: 'Подборка с главной',
+      clearFilter: 'Сбросить',
+      sortLabel: 'Сортировка',
+      sortDefault: 'По популярности',
+      sortPriceAsc: 'Сначала дешевле',
+      sortPriceDesc: 'Сначала дороже',
+      sortDiscount: 'Сначала со скидкой',
+      sortName: 'По названию',
+      continueShopping: 'Продолжить покупки',
+      cartEyebrow: 'Заказ',
+      checkoutEyebrow: 'Шаг 2 из 2',
+      contactSectionTitle: 'Контактные данные',
+      deliverySectionTitle: 'Получение',
+      orderSummaryTitle: 'Ваш заказ',
+      successEyebrow: 'Готово',
+      profileEyebrow: 'Профиль',
+      profileGuest: 'Гость',
+      profileGuestHandle: 'Витрина открыта в браузере. Войдите через Telegram, чтобы писать в чат и оформлять заказы с профилем.',
+      profileTgHandle: 'Telegram подключён',
+      profileMenuTitle: 'Разделы',
+      profileLastOrder: 'Последний заказ',
+      profileRepeatOrder: 'Повторить',
+      profileAboutTitle: 'О магазине',
+      profileAboutText: 'tide store — вейп-шоп в Екатеринбурге. Витрина, наличие и заказ в Telegram Mini App.',
+      profileAboutHours: 'Часы работы',
+      profileAboutDelivery: 'Доставка',
+      profileAboutPickup: 'Самовывоз',
+      profilePickupValue: 'Бесплатно, адрес уточним в чате',
+      ownerOnly: 'Только владелец',
+      backToStore: 'К витрине',
+      adminEyebrow: 'Управление',
+      adminOverviewTitle: 'Сводка',
+      adminOrdersTitle: 'Заказы',
+      adminProductsTitle: 'Товары',
+      adminChatTitle: 'Чаты',
+      adminSettingsTitle: 'Настройки',
+      themeAuto: 'Авто',
+      profileThemeAuto: 'Авто',
+      settingsSub: 'Язык и тема сохраняются на этом устройстве. «Авто» следует теме Telegram.',
+      appearanceSettings: 'Оформление витрины',
+      accentLabel: 'Акцентный цвет',
+      accentHexLabel: 'HEX-код',
+      accentPresetsLabel: 'Пресеты цвета',
+      accentHint: 'Акцентный цвет кнопок, активных вкладок и выделений. По умолчанию — #2F6BFF.',
+      accentContrastHint: 'Цвет текста на акцентных кнопках подбирается автоматически для контраста.',
+      accentInvalid: 'Введите цвет в формате #RRGGBB',
+      shopSettingsHint: 'Доставка, сборы и контакты. Сохраняются в настройках магазина.',
     },
     en: {
       city: 'Yekaterinburg',
@@ -581,6 +655,77 @@
       reviewsUrlPh: 'https://t.me/...',
       reviewsUrlHint: 'The “Reviews” button in the bot reply to /start. Leave empty to use the default channel.',
       reviewsUrlInvalid: 'The link must start with https://',
+      // Redesign v11 — navigation / home / catalog / profile
+      mainNav: 'Main navigation',
+      navHome: 'Home',
+      navCatalog: 'Catalog',
+      navCart: 'Cart',
+      navFavorites: 'Favorites',
+      navProfile: 'Profile',
+      searchTitle: 'Search catalog',
+      homeHeroMeta: 'Yekaterinburg · 18+',
+      homeHeroLead: 'A curated shelf of flavors and essentials in Yekaterinburg. No noise — just live stock and honest prices.',
+      openCatalog: 'Browse catalog',
+      browseEyebrow: 'Browse',
+      categoriesTitle: 'Categories',
+      homeViewAll: 'Full catalog',
+      homeEditorialTitle: 'Delivery across Yekaterinburg',
+      homeEditorialText: 'Courier in 30–60 minutes or free pickup. Stock, prices and discounts sync with the store catalog.',
+      homeHitTitle: 'Bestsellers',
+      homeNewTitle: 'New arrivals',
+      homeDiscountTitle: 'On sale',
+      homeSectionEmpty: 'Nothing in this edit yet.',
+      homeLoading: 'Building the shelf...',
+      homeAllProducts: 'In catalog',
+      catalogAll: 'All products',
+      catalogCount: 'Products: {n}',
+      catalogCollectionHint: 'Home edit',
+      clearFilter: 'Clear',
+      sortLabel: 'Sort',
+      sortDefault: 'Featured',
+      sortPriceAsc: 'Price: low to high',
+      sortPriceDesc: 'Price: high to low',
+      sortDiscount: 'Biggest discount',
+      sortName: 'Name A–Z',
+      continueShopping: 'Continue shopping',
+      cartEyebrow: 'Order',
+      checkoutEyebrow: 'Step 2 of 2',
+      contactSectionTitle: 'Contact details',
+      deliverySectionTitle: 'Fulfillment',
+      orderSummaryTitle: 'Your order',
+      successEyebrow: 'Done',
+      profileEyebrow: 'Profile',
+      profileGuest: 'Guest',
+      profileGuestHandle: 'You are browsing in a browser. Open via Telegram to chat and order with your profile.',
+      profileTgHandle: 'Telegram connected',
+      profileMenuTitle: 'Sections',
+      profileLastOrder: 'Last order',
+      profileRepeatOrder: 'Repeat',
+      profileAboutTitle: 'About the shop',
+      profileAboutText: 'tide store — vape shop in Yekaterinburg. Catalog, stock and ordering in the Telegram Mini App.',
+      profileAboutHours: 'Working hours',
+      profileAboutDelivery: 'Delivery',
+      profileAboutPickup: 'Pickup',
+      profilePickupValue: 'Free, address confirmed in chat',
+      ownerOnly: 'Owner only',
+      backToStore: 'Storefront',
+      adminEyebrow: 'Management',
+      adminOverviewTitle: 'Overview',
+      adminOrdersTitle: 'Orders',
+      adminProductsTitle: 'Products',
+      adminChatTitle: 'Chats',
+      adminSettingsTitle: 'Settings',
+      themeAuto: 'Auto',
+      profileThemeAuto: 'Auto',
+      settingsSub: 'Language and theme are saved on this device. Auto follows Telegram.',
+      appearanceSettings: 'Storefront appearance',
+      accentLabel: 'Accent color',
+      accentHexLabel: 'HEX code',
+      accentPresetsLabel: 'Color presets',
+      accentHint: 'Accent color for buttons, active tabs and highlights. Default — #2F6BFF.',
+      accentContrastHint: 'Text color on accent buttons is chosen automatically for contrast.',
+      accentInvalid: 'Enter a color as #RRGGBB',
+      shopSettingsHint: 'Delivery, fees and contacts. Stored in shop settings.',
     }
   };
 
@@ -603,18 +748,26 @@
       working_hours: '',
       delivery_eta: '',
       reviews_url: '',
+      accent_color: DEFAULT_ACCENT,
     },
     activeCategory: CATEGORIES[0],
     searchQuery: '',
     showFavoritesOnly: false,
+    collection: '',
+    sortBy: 'default',
+    inStockOnly: false,
     favorites: loadFavorites(),
     lastOrder: loadLastOrder(),
     cart: loadCart(),
     lang: loadLang(),
-    theme: loadTheme(),
+    themePref: loadThemePref(),
+    theme: 'dark',
     isAdmin: false,
     adminVerified: false,
     adminTab: 'overview',
+    adminReturnView: 'profileView',
+    cartReturnView: 'homeView',
+    catalogReturnView: 'homeView',
     ordersArchived: false,
     dashboardPeriod: '7d',
     dashboardOrders: [],
@@ -655,6 +808,43 @@
     adminBtn: $('adminBtn'),
     cartBtn: $('cartBtn'),
     cartCount: $('cartCount'),
+    tabCartCount: $('tabCartCount'),
+    tabFavBadge: $('tabFavBadge'),
+    headerSearchBtn: $('headerSearchBtn'),
+    brandHomeBtn: $('brandHomeBtn'),
+    bottomNav: $('bottomNav'),
+    tabHome: $('tabHome'),
+    tabCatalog: $('tabCatalog'),
+    tabCart: $('tabCart'),
+    tabFavorites: $('tabFavorites'),
+    tabProfile: $('tabProfile'),
+    // home
+    homeView: $('homeView'),
+    homeCatalogBtn: $('homeCatalogBtn'),
+    homeSaleBtn: $('homeSaleBtn'),
+    homeSaleCount: $('homeSaleCount'),
+    homeAllCategoriesBtn: $('homeAllCategoriesBtn'),
+    homeEditorialChatBtn: $('homeEditorialChatBtn'),
+    homeCategories: $('homeCategories'),
+    homeDynamicSections: $('homeDynamicSections'),
+    // catalog
+    catalogTitle: $('catalogTitle'),
+    catalogSubtitle: $('catalogSubtitle'),
+    catalogSort: $('catalogSort'),
+    catalogInStock: $('catalogInStock'),
+    catalogActiveFilter: $('catalogActiveFilter'),
+    catalogEmpty: $('catalogEmpty'),
+    // profile
+    profileView: $('profileView'),
+    profileAvatar: $('profileAvatar'),
+    profileName: $('profileName'),
+    profileHandle: $('profileHandle'),
+    profileLastOrder: $('profileLastOrder'),
+    profileFavoritesBtn: $('profileFavoritesBtn'),
+    profileChatBtn: $('profileChatBtn'),
+    profileShareBtn: $('profileShareBtn'),
+    profileThemeLabel: $('profileThemeLabel'),
+    profileAbout: $('profileAbout'),
     categoryTabs: $('categoryTabs'),
     catalogStatus: $('catalogStatus'),
     productsGrid: $('productsGrid'),
@@ -752,6 +942,10 @@
     settingWorkingHours: $('settingWorkingHours'),
     settingDeliveryEta: $('settingDeliveryEta'),
     settingReviewsUrl: $('settingReviewsUrl'),
+    settingAccent: $('settingAccent'),
+    settingAccentHex: $('settingAccentHex'),
+    accentPresets: $('accentPresets'),
+    adminSectionTitle: $('adminSectionTitle'),
     settingsSaveStatus: $('settingsSaveStatus'),
     editorModal: $('editorModal'),
     editorModalBackdrop: $('editorModalBackdrop'),
@@ -795,12 +989,83 @@
     const nav = (navigator.language || '').toLowerCase();
     return nav.startsWith('ru') ? 'ru' : 'en';
   }
-  function loadTheme() {
+  function loadThemePref() {
     try {
       const v = localStorage.getItem(STORAGE_THEME_KEY);
-      if (v === 'light' || v === 'dark') return v;
+      if (v === 'auto' || v === 'light' || v === 'dark') return v;
     } catch (_) {}
-    return 'light';
+    return 'auto';
+  }
+  function resolveTheme(pref) {
+    const p = (pref === 'light' || pref === 'dark') ? pref : 'auto';
+    if (p !== 'auto') return p;
+    try {
+      const tg = window.Telegram && window.Telegram.WebApp;
+      if (tg && (tg.colorScheme === 'dark' || tg.colorScheme === 'light')) return tg.colorScheme;
+    } catch (_) {}
+    try {
+      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) return 'dark';
+    } catch (_) {}
+    return 'dark';
+  }
+
+  // ---------- Accent ----------
+  function normalizeHex(value) {
+    let v = String(value || '').trim().replace(/^#/, '');
+    if (/^[0-9a-fA-F]{3}$/.test(v)) v = v.split('').map(ch => ch + ch).join('');
+    if (!/^[0-9a-fA-F]{6}$/.test(v)) return '';
+    return ('#' + v).toUpperCase();
+  }
+  function hexToRgb(hex) {
+    const h = normalizeHex(hex) || DEFAULT_ACCENT;
+    return { r: parseInt(h.slice(1, 3), 16), g: parseInt(h.slice(3, 5), 16), b: parseInt(h.slice(5, 7), 16) };
+  }
+  function channelLum(c) {
+    const s = c / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  }
+  function luminance(hex) {
+    const { r, g, b } = hexToRgb(hex);
+    return 0.2126 * channelLum(r) + 0.7152 * channelLum(g) + 0.0722 * channelLum(b);
+  }
+  function contrastRatio(a, b) {
+    const la = luminance(a), lb = luminance(b);
+    return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+  }
+  function readableInk(hex) {
+    return contrastRatio(hex, '#FFFFFF') >= contrastRatio(hex, '#090A0D') ? '#FFFFFF' : '#090A0D';
+  }
+  function shadeHex(hex, amount) {
+    const { r, g, b } = hexToRgb(hex);
+    const f = (c) => Math.max(0, Math.min(255, Math.round(c + (amount < 0 ? c * amount : (255 - c) * amount))));
+    return '#' + [f(r), f(g), f(b)].map(x => x.toString(16).padStart(2, '0')).join('').toUpperCase();
+  }
+  function blendHex(a, b, t) {
+    const ca = hexToRgb(a), cb = hexToRgb(b);
+    const m = (x, y) => Math.round(x + (y - x) * t);
+    return '#' + [m(ca.r, cb.r), m(ca.g, cb.g), m(ca.b, cb.b)].map(x => x.toString(16).padStart(2, '0')).join('').toUpperCase();
+  }
+  function accentTextFor(hex, surfaces, toward) {
+    for (let i = 0; i <= 20; i++) {
+      const c = blendHex(hex, toward, i / 20);
+      if (surfaces.every(bg => contrastRatio(c, bg) >= 4.5)) return c;
+    }
+    return toward;
+  }
+  function applyAccent(color, commit = false) {
+    const hex = normalizeHex(color) || DEFAULT_ACCENT;
+    const rgb = hexToRgb(hex);
+    const ink = readableInk(hex);
+    const strong = shadeHex(hex, -0.14);
+    const root = document.documentElement;
+    root.style.setProperty('--accent', hex);
+    root.style.setProperty('--accent-ink', ink);
+    root.style.setProperty('--accent-rgb', `${rgb.r}, ${rgb.g}, ${rgb.b}`);
+    root.style.setProperty('--accent-strong', strong);
+    root.style.setProperty('--accent-text-dark', accentTextFor(hex, ['#13151A', '#1C1F26'], '#FFFFFF'));
+    root.style.setProperty('--accent-text-light', accentTextFor(hex, ['#FFFFFF', '#F1F3F7'], '#090A0D'));
+    if (commit) state.settings.accent_color = hex;
+    return hex;
   }
   function t(key, vars = {}) {
     const dict = I18N[state.lang] || I18N.ru;
@@ -847,15 +1112,19 @@
   }
 
   function applyTheme() {
-    const theme = state.theme === 'dark' ? 'dark' : 'light';
+    const pref = (state.themePref === 'light' || state.themePref === 'dark' || state.themePref === 'auto') ? state.themePref : 'auto';
+    state.themePref = pref;
+    const theme = resolveTheme(pref);
     state.theme = theme;
     document.documentElement.setAttribute('data-theme', theme);
+    document.documentElement.setAttribute('data-theme-pref', pref);
     document.body.classList.toggle('theme-dark', theme === 'dark');
-    try { localStorage.setItem(STORAGE_THEME_KEY, theme); } catch (_) {}
+    try { localStorage.setItem(STORAGE_THEME_KEY, pref); } catch (_) {}
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', theme === 'dark' ? '#101112' : '#f3f3f3');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#090A0D' : '#F5F6F8');
     applyTelegramThemeColors();
     syncSettingsControls();
+    renderProfile();
   }
 
   function applyI18n() {
@@ -907,9 +1176,14 @@
     renderStoreInfo();
     updateFavoritesUI();
     renderTabs();
+    renderCatalogHeading();
     renderProducts();
-    if (!els.cartView.classList.contains('hidden')) renderCart();
-    if (!els.checkoutView.classList.contains('hidden')) { renderCheckoutTotals(); syncAddressVisibility(); }
+    renderHome();
+    renderProfile();
+    syncAdminTabTitle();
+    syncThemeControls();
+    if (!els.cartView || !els.cartView.classList.contains('hidden')) renderCart();
+    if (els.checkoutView && !els.checkoutView.classList.contains('hidden')) { renderCheckoutTotals(); syncAddressVisibility(); }
     if (!els.adminView.classList.contains('hidden')) {
       if (state.adminTab === 'overview') renderDashboard();
       renderAdminProducts();
@@ -954,8 +1228,8 @@
     applyI18n();
   }
 
-  function setTheme(theme) {
-    state.theme = theme === 'dark' ? 'dark' : 'light';
+  function setTheme(themePref) {
+    state.themePref = (themePref === 'light' || themePref === 'dark' || themePref === 'auto') ? themePref : 'auto';
     applyTheme();
   }
 
@@ -963,9 +1237,20 @@
     document.querySelectorAll('input[name="appLang"]').forEach((inp) => {
       inp.checked = inp.value === state.lang;
     });
+    syncThemeControls();
+  }
+
+  function syncThemeControls() {
     document.querySelectorAll('input[name="appTheme"]').forEach((inp) => {
-      inp.checked = inp.value === state.theme;
+      inp.checked = inp.value === state.themePref;
     });
+    if (els.profileThemeLabel) els.profileThemeLabel.textContent = themePrefLabel();
+  }
+
+  function themePrefLabel() {
+    if (state.themePref === 'light') return t('themeLight');
+    if (state.themePref === 'dark') return t('themeDark');
+    return t('themeAuto');
   }
 
   function openSettings() {
@@ -1081,10 +1366,14 @@
       els.favoritesToggle.classList.toggle('active', !!state.showFavoritesOnly);
       els.favoritesToggle.setAttribute('aria-pressed', state.showFavoritesOnly ? 'true' : 'false');
     }
+    const favN = favoritesCount();
     if (els.favoritesCount) {
-      const n = favoritesCount();
-      els.favoritesCount.textContent = String(n);
-      els.favoritesCount.classList.toggle('hidden', n <= 0);
+      els.favoritesCount.textContent = String(favN);
+      els.favoritesCount.classList.toggle('hidden', favN <= 0);
+    }
+    if (els.tabFavBadge) {
+      els.tabFavBadge.textContent = favN > 99 ? '99+' : String(favN);
+      els.tabFavBadge.classList.toggle('empty', favN <= 0);
     }
     if (els.catalogSearchClear) {
       els.catalogSearchClear.classList.toggle('hidden', !(state.searchQuery || '').trim());
@@ -1100,6 +1389,8 @@
     updateFavoritesUI();
     renderTabs();
     renderProducts();
+    renderHome();
+    renderProfile();
     if (modalProduct && String(modalProduct.id) === id && !els.productModal.classList.contains('hidden')) renderProductModal();
     tgHaptic('selection');
   }
@@ -1185,6 +1476,13 @@
           state.tg.BackButton.onClick(handleTelegramBack);
         }
       } catch (_) {}
+      try {
+        if (typeof state.tg.onEvent === 'function') {
+          state.tg.onEvent('themeChanged', () => {
+            if (state.themePref === 'auto') applyTheme();
+          });
+        }
+      } catch (_) {}
       document.body.classList.add('tg-webapp');
       applyTelegramThemeColors();
     } catch (_) {}
@@ -1193,8 +1491,8 @@
   function applyTelegramThemeColors() {
     if (!state.tg) return;
     const dark = state.theme === 'dark';
-    const header = dark ? '#101112' : '#f3f3f3';
-    const bg = dark ? '#101112' : '#f3f3f3';
+    const header = dark ? '#090A0D' : '#F5F6F8';
+    const bg = dark ? '#090A0D' : '#F5F6F8';
     try { if (state.tg.setHeaderColor) state.tg.setHeaderColor(header); } catch (_) {}
     try { if (state.tg.setBackgroundColor) state.tg.setBackgroundColor(bg); } catch (_) {}
   }
@@ -1219,17 +1517,37 @@
     if (els.productModal && !els.productModal.classList.contains('hidden')) { closeProductModal(); return; }
     if (els.editorModal && !els.editorModal.classList.contains('hidden')) { closeEditor(); return; }
     const view = getCurrentView();
-    if (view === 'checkoutView') { goCart(); return; }
-    if (view === 'cartView') { goCatalog(); return; }
-    if (view === 'adminView') { goCatalog(); return; }
-    if (view === 'successView') { goCatalog(); return; }
+    if (view === 'checkoutView') { backToCart(); return; }
+    if (view === 'cartView') { returnFromCart(); return; }
+    if (view === 'adminView') { goBackFromAdmin(); return; }
+    if (view === 'successView') { goHome(); return; }
+    if (view === 'profileView') { goHome(); return; }
+    if (view === 'catalogView') { goHome(); return; }
     try { if (state.tg && state.tg.BackButton) state.tg.BackButton.hide(); } catch(_) {}
   }
 
   function getCurrentView() {
-    const ids = ['catalogView','cartView','checkoutView','successView','adminView'];
+    const ids = ['homeView','catalogView','cartView','checkoutView','successView','profileView','adminView'];
     for (const id of ids) { const el = els[id]; if (el && !el.classList.contains('hidden')) return id; }
-    return 'catalogView';
+    return 'homeView';
+  }
+
+  function syncBottomNav() {
+    const view = getCurrentView();
+    let active = '';
+    if (view === 'homeView') active = 'home';
+    else if (view === 'catalogView') active = state.showFavoritesOnly ? 'favorites' : 'catalog';
+    else if (view === 'cartView' || view === 'checkoutView' || view === 'successView') active = 'cart';
+    else if (view === 'profileView' || view === 'adminView') active = 'profile';
+    const map = { home: els.tabHome, catalog: els.tabCatalog, cart: els.tabCart, favorites: els.tabFavorites, profile: els.tabProfile };
+    Object.keys(map).forEach((key) => {
+      const btn = map[key];
+      if (!btn) return;
+      const on = key === active;
+      btn.classList.toggle('active', on);
+      if (on) btn.setAttribute('aria-current', 'page');
+      else btn.removeAttribute('aria-current');
+    });
   }
 
   // ---------- Age gate ----------
@@ -1262,7 +1580,7 @@
   }
 
   // ---------- Routing ----------
-  const views = ['catalogView', 'cartView', 'checkoutView', 'successView', 'adminView'];
+  const views = ['homeView', 'catalogView', 'cartView', 'checkoutView', 'successView', 'profileView', 'adminView'];
   function showView(name) {
     views.forEach(v => {
       const el = els[v];
@@ -1270,14 +1588,126 @@
       if (v === name) el.classList.remove('hidden');
       else el.classList.add('hidden');
     });
+    document.body.classList.toggle('in-admin', name === 'adminView');
+    document.body.classList.toggle('bottom-nav-hidden', name === 'adminView');
     window.scrollTo({ top: 0, behavior: 'instant' });
+    syncBottomNav();
     syncTelegramBackButton();
   }
-  function goCatalog() { showView('catalogView'); }
-  function goCart() { renderCart(); showView('cartView'); }
+  function goHome() {
+    showView('homeView');
+    renderHome();
+  }
+  function goCatalogTab() {
+    state.showFavoritesOnly = false;
+    showView('catalogView');
+    renderTabs();
+    renderCatalogHeading();
+    renderProducts();
+    updateFavoritesUI();
+    syncBottomNav();
+  }
+  function openCatalog(opts = {}) {
+    const o = opts || {};
+    if (o.reset) {
+      state.activeCategory = CATEGORIES[0];
+      state.collection = '';
+      state.showFavoritesOnly = false;
+      state.searchQuery = '';
+      state.sortBy = 'default';
+      state.inStockOnly = false;
+      if (els.catalogSearch) els.catalogSearch.value = '';
+      if (els.catalogSort) els.catalogSort.value = 'default';
+      if (els.catalogInStock) els.catalogInStock.checked = false;
+    }
+    if (o.favorites) {
+      state.showFavoritesOnly = true;
+      state.collection = '';
+      state.searchQuery = '';
+      if (els.catalogSearch) els.catalogSearch.value = '';
+    }
+    if (o.category) {
+      state.activeCategory = o.category;
+      state.collection = '';
+      state.showFavoritesOnly = false;
+      state.searchQuery = '';
+      if (els.catalogSearch) els.catalogSearch.value = '';
+    }
+    if (o.collection) {
+      state.collection = o.collection;
+      state.showFavoritesOnly = false;
+      state.searchQuery = '';
+      if (els.catalogSearch) els.catalogSearch.value = '';
+    }
+    showView('catalogView');
+    renderTabs();
+    renderCatalogHeading();
+    renderProducts();
+    updateFavoritesUI();
+    syncBottomNav();
+    if (o.focusSearch && els.catalogSearch) {
+      requestAnimationFrame(() => { try { els.catalogSearch.focus(); } catch (_) {} });
+    }
+  }
+  function openFavorites() { openCatalog({ favorites: true }); }
+  function openCollection(collection) { openCatalog({ collection }); }
+  function goProfile() {
+    const cur = getCurrentView();
+    if (cur !== 'adminView') state.adminReturnView = 'profileView';
+    showView('profileView');
+    renderProfile();
+  }
+  function goCart(opts = {}) {
+    const cur = getCurrentView();
+    if (!opts.keepReturn && (cur === 'homeView' || cur === 'catalogView' || cur === 'profileView')) {
+      state.cartReturnView = cur;
+    }
+    renderCart();
+    showView('cartView');
+  }
+  function backToCart() {
+    renderCart();
+    showView('cartView');
+  }
+  function returnFromCart() {
+    const target = state.cartReturnView || 'homeView';
+    if (target === 'catalogView') {
+      showView('catalogView');
+      renderTabs();
+      renderCatalogHeading();
+      renderProducts();
+    } else if (target === 'profileView') {
+      showView('profileView');
+      renderProfile();
+    } else {
+      showView('homeView');
+      renderHome();
+    }
+  }
   function goCheckout() { renderCheckout(); showView('checkoutView'); }
-  function goSuccess() { showView('successView'); }
-  async function goAdmin() { state.adminTab = 'overview'; showView('adminView'); await renderAdmin(); }
+  function goSuccess() { state.cartReturnView = 'homeView'; showView('successView'); }
+  async function goAdmin() {
+    state.adminReturnView = getCurrentView() === 'adminView' ? state.adminReturnView : 'profileView';
+    state.adminTab = state.adminTab || 'overview';
+    showView('adminView');
+    await renderAdmin();
+  }
+  function goBackFromAdmin() {
+    applyAccent(state.settings.accent_color || DEFAULT_ACCENT, true);
+    const target = state.adminReturnView === 'catalogView' ? 'catalogView' : 'profileView';
+    if (target === 'catalogView') {
+      showView('catalogView');
+      renderTabs();
+      renderCatalogHeading();
+      renderProducts();
+    } else {
+      showView('profileView');
+      renderProfile();
+    }
+  }
+  function goCatalog() {
+    goCatalogTab();
+  }
 
   // ---------- Catalog ----------
   function discountPercent(p) {
@@ -1335,22 +1765,24 @@
 
   function renderTabs() {
     const searching = !!state.searchQuery.trim();
-    const saleCount = state.products.filter(p => p && p.is_active && isSaleProduct(p)).length;
     const tabs = [
       { key: SALE_CATEGORY_KEY, label: t('category_sale'), isSale: true },
       ...CATEGORIES.map(cat => ({ key: cat, label: categoryLabel(cat), isSale: false })),
     ];
+    const tabCount = (tab) => state.products.filter(p => p && p.is_active && (tab.isSale ? isSaleProduct(p) : p.category === tab.key)).length;
     els.categoryTabs.innerHTML = tabs.map(tab => `
-      <button class="tab-btn ${tab.isSale ? 'tab-sale' : ''} ${(!state.showFavoritesOnly && !searching && tab.key === state.activeCategory) ? 'active' : ''}" data-cat="${esc(tab.key)}">${esc(tab.label)}${tab.isSale ? `<span class="tab-count">${saleCount}</span>` : ''}</button>
+      <button class="tab-btn ${tab.isSale ? 'tab-sale' : ''} ${(!state.showFavoritesOnly && !searching && !state.collection && tab.key === state.activeCategory) ? 'active' : ''}" data-cat="${esc(tab.key)}">${esc(tab.label)}<span class="tab-count">${tabCount(tab)}</span></button>
     `).join('');
     els.categoryTabs.querySelectorAll('[data-cat]').forEach(btn => {
       btn.addEventListener('click', () => {
         state.activeCategory = btn.getAttribute('data-cat');
         state.showFavoritesOnly = false;
+        state.collection = '';
         state.searchQuery = '';
         if (els.catalogSearch) els.catalogSearch.value = '';
         updateFavoritesUI();
         renderTabs();
+        renderCatalogHeading();
         renderProducts();
       });
     });
@@ -1379,79 +1811,317 @@
   function renderHeroNote() {
     const note = els.heroNote || document.getElementById('heroNote');
     if (!note) return;
-    const freeFrom = toInt(state.settings.free_from, 0);
-    const fee = toInt(state.settings.delivery_fee, 0);
-    if (freeFrom > 0 && fee > 0) {
-      note.textContent = t('heroNotePaid', { fee: fee.toLocaleString(state.lang === 'en' ? 'en-US' : 'ru-RU'), from: freeFrom.toLocaleString(state.lang === 'en' ? 'en-US' : 'ru-RU') });
-    } else if (freeFrom > 0) {
-      note.textContent = t('heroNoteFree', { from: freeFrom.toLocaleString(state.lang === 'en' ? 'en-US' : 'ru-RU') });
-    } else {
-      note.textContent = t('heroNotePaidNoFree', { fee: fee.toLocaleString(state.lang === 'en' ? 'en-US' : 'ru-RU') });
-    }
+    note.textContent = heroNoteText();
   }
 
+  function productMatchesSearch(p, q) {
+    const hay = [p.name, p.description, p.badge, categoryLabel(p.category)]
+      .map(v => String(v || '').toLowerCase()).join(' ');
+    return hay.includes(q);
+  }
+  function productInCollection(p, collection) {
+    const badges = orderedBadges(p && p.badge).map(b => b.toUpperCase());
+    if (collection === 'hit') return badges.includes('HIT');
+    if (collection === 'new') return badges.includes('NEW');
+    if (collection === 'discount') return !isSaleProduct(p) && (discountPercent(p) > 0 || badges.includes('SALE'));
+    return true;
+  }
+  function sortVisibleProducts(items) {
+    const mode = state.sortBy || 'default';
+    const byOrder = (a, b) => toInt(a.sort_order, 100) - toInt(b.sort_order, 100) || String(a.name).localeCompare(String(b.name), state.lang === 'en' ? 'en' : 'ru');
+    return items.slice().sort((a, b) => {
+      if (mode === 'price_asc') return toInt(a.price, 0) - toInt(b.price, 0) || byOrder(a, b);
+      if (mode === 'price_desc') return toInt(b.price, 0) - toInt(a.price, 0) || byOrder(a, b);
+      if (mode === 'discount') return discountPercent(b) - discountPercent(a) || byOrder(a, b);
+      if (mode === 'name') return String(a.name).localeCompare(String(b.name), state.lang === 'en' ? 'en' : 'ru');
+      return byOrder(a, b);
+    });
+  }
   function getVisibleProducts() {
     const q = state.searchQuery.trim().toLowerCase();
-    return state.products
-      .filter(p => {
-        if (!p || !p.is_active) return false;
-        if (state.showFavoritesOnly) {
-          if (!isFavorite(p.id)) return false;
-        } else if (!q) {
-          if (state.activeCategory === SALE_CATEGORY_KEY) {
-            if (!isSaleProduct(p)) return false;
-          } else if (p.category !== state.activeCategory) return false;
-        }
-        if (q) {
-          const hay = [p.name, p.description, p.badge, categoryLabel(p.category)]
-            .map(v => String(v || '').toLowerCase()).join(' ');
-          if (!hay.includes(q)) return false;
-        }
-        return true;
-      })
-      .sort((a, b) => toInt(a.sort_order, 100) - toInt(b.sort_order, 100) || String(a.name).localeCompare(String(b.name)));
+    const items = state.products.filter(p => {
+      if (!p || !p.is_active) return false;
+      if (state.inStockOnly && !productIsAvailable(p)) return false;
+      if (state.showFavoritesOnly) {
+        if (!isFavorite(p.id)) return false;
+        return q ? productMatchesSearch(p, q) : true;
+      }
+      if (q) return productMatchesSearch(p, q);
+      if (state.collection) return productInCollection(p, state.collection);
+      if (state.activeCategory === SALE_CATEGORY_KEY) return isSaleProduct(p);
+      return p.category === state.activeCategory;
+    });
+    return sortVisibleProducts(items);
   }
 
-  function renderProducts() {
-    const items = getVisibleProducts();
-    if (!state.productsLoaded) {
-      setStatus(els.catalogStatus, t('loadingProducts'));
-      show(els.catalogStatus);
-      els.productsGrid.innerHTML = '';
-      updateFavoritesUI();
+  function collectionTitleKey(collection) {
+    if (collection === 'hit') return 'homeHitTitle';
+    if (collection === 'new') return 'homeNewTitle';
+    if (collection === 'discount') return 'homeDiscountTitle';
+    return 'catalogAll';
+  }
+
+  function renderCatalogHeading() {
+    if (!els.catalogTitle) return;
+    const q = state.searchQuery.trim();
+    let titleKey = '';
+    let titleText = '';
+    if (state.showFavoritesOnly) titleKey = 'favorites';
+    else if (q) titleKey = 'searchTitle';
+    else if (state.collection) titleKey = collectionTitleKey(state.collection);
+    else if (state.activeCategory === SALE_CATEGORY_KEY) titleKey = 'category_sale';
+    else titleText = categoryLabel(state.activeCategory);
+    if (titleKey) titleText = t(titleKey);
+    els.catalogTitle.textContent = titleText;
+    const n = state.productsLoaded ? getVisibleProducts().length : 0;
+    if (els.catalogSubtitle) {
+      els.catalogSubtitle.textContent = state.productsLoaded ? t('catalogCount', { n }) : t('loadingProducts');
+    }
+    if (els.catalogActiveFilter) {
+      if (state.collection && !state.showFavoritesOnly && !q) {
+        els.catalogActiveFilter.innerHTML = `
+          <span class="active-filter-text"><span class="active-filter-kicker">${esc(t('catalogCollectionHint'))}</span><strong>${esc(t(collectionTitleKey(state.collection)))}</strong></span>
+          <button type="button" class="clear-filter-btn" id="catalogClearCollection">
+            <span>${esc(t('clearFilter'))}</span>
+            <span aria-hidden="true">×</span>
+          </button>`;
+        const btn = document.getElementById('catalogClearCollection');
+        if (btn) btn.addEventListener('click', () => {
+          state.collection = '';
+          renderTabs();
+          renderCatalogHeading();
+          renderProducts();
+        });
+        els.catalogActiveFilter.classList.remove('hidden');
+      } else {
+        els.catalogActiveFilter.innerHTML = '';
+        els.catalogActiveFilter.classList.add('hidden');
+      }
+    }
+  }
+
+  function renderCatalogEmpty(items) {
+    if (!els.catalogEmpty) return;
+    if (!state.productsLoaded || items.length > 0) {
+      els.catalogEmpty.innerHTML = '';
+      els.catalogEmpty.classList.add('hidden');
       return;
     }
-    if (items.length === 0) {
-      const q = state.searchQuery.trim();
-      let msg = t('emptyProducts');
-      if (q) msg = t('searchNoResults', { q });
-      else if (state.showFavoritesOnly) msg = t('favoritesEmpty');
-      else if (state.activeCategory === SALE_CATEGORY_KEY) msg = t('saleEmpty');
-      setStatus(els.catalogStatus, msg);
-      show(els.catalogStatus);
-      els.productsGrid.innerHTML = '';
+    const q = state.searchQuery.trim();
+    let msg = t('emptyProducts');
+    if (q) msg = t('searchNoResults', { q });
+    else if (state.showFavoritesOnly) msg = t('favoritesEmpty');
+    else if (state.activeCategory === SALE_CATEGORY_KEY) msg = t('saleEmpty');
+    else if (state.collection) msg = t('homeSectionEmpty');
+    const canClear = !!(q || state.collection || state.showFavoritesOnly || state.inStockOnly);
+    els.catalogEmpty.innerHTML = `
+      <div class="catalog-empty-mark" aria-hidden="true">tide</div>
+      <h3>${esc(msg)}</h3>
+      ${canClear ? `<div class="empty-state-actions"><button type="button" class="btn btn-ghost btn-small" id="catalogEmptyClear">${esc(t('clearFilter'))}</button></div>` : ''}`;
+    const clearBtn = document.getElementById('catalogEmptyClear');
+    if (clearBtn) clearBtn.addEventListener('click', () => {
+      state.searchQuery = '';
+      state.collection = '';
+      state.showFavoritesOnly = false;
+      state.inStockOnly = false;
+      if (els.catalogSearch) els.catalogSearch.value = '';
+      if (els.catalogInStock) els.catalogInStock.checked = false;
       updateFavoritesUI();
-      return;
-    }
-    hide(els.catalogStatus);
-    els.productsGrid.innerHTML = items.map(p => productCardHTML(p)).join('');
-    els.productsGrid.querySelectorAll('[data-open-product]').forEach(el => {
+      renderTabs();
+      renderCatalogHeading();
+      renderProducts();
+    });
+    els.catalogEmpty.classList.remove('hidden');
+  }
+
+  function bindProductCards(container) {
+    if (!container) return;
+    container.querySelectorAll('[data-open-product]').forEach(el => {
       el.addEventListener('click', () => openProductModal(el.getAttribute('data-open-product')));
     });
-    els.productsGrid.querySelectorAll('[data-add-product]').forEach(btn => {
+    container.querySelectorAll('[data-add-product]').forEach(btn => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
         quickAddToCart(btn.getAttribute('data-add-product'));
       });
     });
-    els.productsGrid.querySelectorAll('[data-fav]').forEach(btn => {
+    container.querySelectorAll('[data-fav]').forEach(btn => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
         e.preventDefault();
         toggleFavorite(btn.getAttribute('data-fav'));
       });
     });
+  }
+
+  function renderProducts() {
+    if (!els.productsGrid) return;
+    const items = getVisibleProducts();
+    renderCatalogHeading();
+    if (!state.productsLoaded) {
+      setStatus(els.catalogStatus, t('loadingProducts'));
+      show(els.catalogStatus);
+      els.productsGrid.innerHTML = '';
+      renderCatalogEmpty(items);
+      updateFavoritesUI();
+      return;
+    }
+    if (items.length === 0) {
+      hide(els.catalogStatus);
+      els.productsGrid.innerHTML = '';
+      renderCatalogEmpty(items);
+      updateFavoritesUI();
+      return;
+    }
+    hide(els.catalogStatus);
+    if (els.catalogEmpty) els.catalogEmpty.classList.add('hidden');
+    els.productsGrid.innerHTML = items.map(p => productCardHTML(p)).join('');
+    bindProductCards(els.productsGrid);
     updateFavoritesUI();
+  }
+
+  // ---------- Home (storefront) ----------
+  function renderHomeCategories() {
+    if (!els.homeCategories) return;
+    const all = state.products.filter(p => p && p.is_active);
+    const catCount = (cat) => all.filter(p => cat === SALE_CATEGORY_KEY ? isSaleProduct(p) : p.category === cat).length;
+    const cats = [{ key: SALE_CATEGORY_KEY, label: t('category_sale'), sale: true }, ...CATEGORIES.map(cat => ({ key: cat, label: categoryLabel(cat), sale: false }))];
+    els.homeCategories.innerHTML = cats.map(c => {
+      const count = state.productsLoaded ? catCount(c.key) : null;
+      return `<button type="button" class="home-cat-chip ${c.sale ? 'sale' : ''}" data-home-cat="${esc(c.key)}">
+        <span class="home-cat-mark" aria-hidden="true"></span>
+        <span class="home-cat-name">${esc(c.label)}</span>
+        ${count === null ? '' : `<span class="home-cat-count">${count}</span>`}
+      </button>`;
+    }).join('');
+    els.homeCategories.querySelectorAll('[data-home-cat]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        tgHaptic('selection');
+        openCatalog({ reset: true, category: btn.getAttribute('data-home-cat') });
+      });
+    });
+  }
+
+  function renderHome() {
+    if (!els.homeDynamicSections) return;
+    renderHomeCategories();
+    const active = state.products.filter(p => p && p.is_active);
+    const sale = active.filter(p => isSaleProduct(p));
+    if (els.homeSaleCount) els.homeSaleCount.textContent = String(state.productsLoaded ? sale.length : 0);
+    if (!state.productsLoaded) {
+      els.homeDynamicSections.innerHTML = `
+        <div class="home-section home-section-loading">
+          <div class="section-head">
+            <div><div class="skeleton skeleton-title"></div></div>
+          </div>
+          <div class="product-rail" aria-hidden="true">
+            ${[0, 1, 2, 3].map(() => `<div class="skeleton-card"><div class="skeleton skeleton-media"></div><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line short"></div></div>`).join('')}
+          </div>
+        </div>`;
+      return;
+    }
+    if (active.length === 0) {
+      els.homeDynamicSections.innerHTML = `<div class="home-empty"><p class="eyebrow">tide store</p><h3>${esc(t('emptyProducts'))}</h3></div>`;
+      return;
+    }
+    const sections = [];
+    const add = (key, titleKey, items, action) => {
+      if (items.length > 0) sections.push({ key, titleKey, items, action });
+    };
+    add('hit', 'homeHitTitle', active.filter(p => productInCollection(p, 'hit')), { type: 'collection', value: 'hit' });
+    add('new', 'homeNewTitle', active.filter(p => productInCollection(p, 'new')), { type: 'collection', value: 'new' });
+    add('discount', 'homeDiscountTitle', active.filter(p => productInCollection(p, 'discount')), { type: 'collection', value: 'discount' });
+    add('sale', 'category_sale', sale, { type: 'category', value: SALE_CATEGORY_KEY });
+    if (sections.length === 0) {
+      add('all', 'catalogAll', sortVisibleProducts(active), { type: 'catalog' });
+    }
+    els.homeDynamicSections.innerHTML = sections.map(sec => {
+      const actionAttr = sec.action.type === 'collection' ? `data-home-collection="${esc(sec.action.value)}"`
+        : sec.action.type === 'category' ? `data-home-category="${esc(sec.action.value)}"` : 'data-home-catalog="1"';
+      const cardClass = sec.key === 'sale' ? 'product-rail product-rail-sale' : 'product-rail';
+      return `
+        <section class="home-section home-section-${esc(sec.key)}">
+          <div class="section-head">
+            <div>
+              <h2>${esc(t(sec.titleKey))}</h2>
+              <span class="section-count">${sec.items.length}</span>
+            </div>
+            <button type="button" class="text-link" ${actionAttr}>
+              <span>${esc(t('homeViewAll'))}</span>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+          </div>
+          <div class="${cardClass}">${sec.items.map(p => productCardHTML(p)).join('')}</div>
+        </section>`;
+    }).join('');
+    els.homeDynamicSections.querySelectorAll('.product-rail').forEach(rail => bindProductCards(rail));
+    els.homeDynamicSections.querySelectorAll('[data-home-collection]').forEach(btn => {
+      btn.addEventListener('click', () => { tgHaptic('selection'); openCollection(btn.getAttribute('data-home-collection')); });
+    });
+    els.homeDynamicSections.querySelectorAll('[data-home-category]').forEach(btn => {
+      btn.addEventListener('click', () => { tgHaptic('selection'); openCatalog({ reset: true, category: btn.getAttribute('data-home-category') }); });
+    });
+    els.homeDynamicSections.querySelectorAll('[data-home-catalog]').forEach(btn => {
+      btn.addEventListener('click', () => { tgHaptic('selection'); openCatalog({ reset: true }); });
+    });
+  }
+
+  // ---------- Profile ----------
+  function heroNoteText() {
+    const freeFrom = toInt(state.settings.free_from, 0);
+    const fee = toInt(state.settings.delivery_fee, 0);
+    const loc = state.lang === 'en' ? 'en-US' : 'ru-RU';
+    if (freeFrom > 0 && fee > 0) return t('heroNotePaid', { fee: fee.toLocaleString(loc), from: freeFrom.toLocaleString(loc) });
+    if (freeFrom > 0) return t('heroNoteFree', { from: freeFrom.toLocaleString(loc) });
+    return t('heroNotePaidNoFree', { fee: fee.toLocaleString(loc) });
+  }
+
+  function renderProfile() {
+    if (!els.profileView) return;
+    const user = getTgUser();
+    const displayName = user ? ([user.first_name, user.last_name].filter(Boolean).join(' ') || (user.username ? '@' + user.username : t('profileGuest'))) : t('profileGuest');
+    const handle = user ? ('@' + (user.username || ('id' + user.id))) : t('profileGuestHandle');
+    if (els.profileName) els.profileName.textContent = displayName;
+    if (els.profileHandle) els.profileHandle.textContent = handle;
+    if (els.profileAvatar) {
+      const letter = user ? String(user.first_name || user.username || 't').trim().charAt(0).toUpperCase() : 't';
+      els.profileAvatar.textContent = letter || 't';
+    }
+    if (els.profileThemeLabel) els.profileThemeLabel.textContent = themePrefLabel();
+    if (els.profileLastOrder) {
+      const lo = state.lastOrder;
+      if (lo && Array.isArray(lo.items) && lo.items.length) {
+        const qty = lo.items.reduce((s, it) => s + Math.max(1, toInt(it.qty, 1)), 0);
+        const total = lo.items.reduce((s, it) => s + toInt(it.price, 0) * Math.max(1, toInt(it.qty, 1)), 0);
+        els.profileLastOrder.innerHTML = `
+          <div class="last-order-card">
+            <div class="last-order-main">
+              <p class="eyebrow">${esc(t('profileLastOrder'))}</p>
+              <p class="last-order-title">${esc(t('orderNumber').replace('{n}', shortId(lo.id)))}</p>
+              <p class="muted small">${esc(qty + ' ' + t('pcs') + ' · ' + money(total))}${lo.created_at ? ' · ' + esc(formatDate(lo.created_at)) : ''}</p>
+            </div>
+            <button type="button" class="btn btn-ghost btn-small" id="profileRepeatOrderBtn">${esc(t('profileRepeatOrder'))}</button>
+          </div>`;
+        const rep = document.getElementById('profileRepeatOrderBtn');
+        if (rep) rep.addEventListener('click', repeatLastOrder);
+      } else {
+        els.profileLastOrder.innerHTML = '';
+      }
+    }
+    if (els.profileAbout) {
+      const hours = String(state.settings.working_hours || '').trim() || t('defaultWorkingHours');
+      const eta = String(state.settings.delivery_eta || '').trim() || t('defaultDeliveryEta');
+      els.profileAbout.innerHTML = `
+        <div class="about-card">
+          <p class="eyebrow">${esc(t('profileAboutTitle'))}</p>
+          <p class="about-text">${esc(t('profileAboutText'))}</p>
+          <dl class="about-list">
+            <div><dt>${esc(t('profileAboutHours'))}</dt><dd>${esc(hours)}</dd></div>
+            <div><dt>${esc(t('profileAboutDelivery'))}</dt><dd>${esc(eta)} · ${esc(heroNoteText())}</dd></div>
+            <div><dt>${esc(t('profileAboutPickup'))}</dt><dd>${esc(t('profilePickupValue'))}</dd></div>
+          </dl>
+        </div>`;
+    }
   }
 
   function productCardHTML(p) {
@@ -1688,6 +2358,7 @@
     saveCart();
     syncCartBadge();
     renderProducts();
+    renderHome();
     if (!(opts && opts.silent)) {
       tgHaptic('impact', 'light');
       toast(t('addedToCart'));
@@ -1748,6 +2419,7 @@
     }
     syncCartBadge();
     renderProducts();
+    renderHome();
     tgHaptic('notify', 'success');
     toast(t('repeatAdded'));
     goCart();
@@ -1755,8 +2427,11 @@
 
   function syncCartBadge() {
     const n = cartCount();
-    els.cartCount.textContent = String(n);
-    els.cartCount.classList.toggle('empty', n === 0);
+    [els.cartCount, els.tabCartCount].forEach(el => {
+      if (!el) return;
+      el.textContent = String(n);
+      el.classList.toggle('empty', n === 0);
+    });
   }
   // ---------- Cart render ----------
   function renderCart() {
@@ -1773,6 +2448,7 @@
         </div>
       `;
       els.cartSummary.innerHTML = '';
+      els.cartSummary.classList.add('hidden');
       const btn = $('emptyCartToCatalog');
       if (btn) btn.addEventListener('click', goCatalog);
       const repeatBtn = $('emptyCartRepeatBtn');
@@ -1838,6 +2514,7 @@
               : `До бесплатной доставки не хватает ${money(freeFrom - subtotal)}.`))
       : (state.lang === 'en' ? 'Delivery cost is calculated at checkout.' : 'Стоимость доставки рассчитывается при оформлении.');
 
+    els.cartSummary.classList.remove('hidden');
     els.cartSummary.innerHTML = `
       <div class="summary-row"><span>${esc(t('subtotal'))}</span><span>${money(subtotal)}</span></div>
       <div class="summary-row"><span>${esc(t('delivery'))}</span><span>${delivery === 0 ? esc(t('deliveryFree')) : money(delivery)}</span></div>
@@ -2077,9 +2754,14 @@
         if (v.working_hours !== undefined) state.settings.working_hours = String(v.working_hours || '');
         if (v.delivery_eta !== undefined) state.settings.delivery_eta = String(v.delivery_eta || '');
         if (v.reviews_url !== undefined) state.settings.reviews_url = String(v.reviews_url || '').trim();
+        if (v.accent_color !== undefined) state.settings.accent_color = normalizeHex(v.accent_color) || DEFAULT_ACCENT;
       }
+      applyAccent(state.settings.accent_color || DEFAULT_ACCENT, true);
       renderHeroNote();
       renderStoreInfo();
+      renderHome();
+      renderProfile();
+      if (els.adminSettingsTab && !els.adminSettingsTab.classList.contains('hidden')) fillSettingsForm();
     } catch (e) {
       console.warn('loadSettings error', e);
     }
@@ -2093,6 +2775,7 @@
       state.productsLoaded = true;
       renderTabs();
       renderProducts();
+      renderHome();
       handleDeepLinkProduct();
       return;
     }
@@ -2122,14 +2805,18 @@
       });
       state.variantsByProduct = map;
       state.productsLoaded = true;
+      if (els.catalogEmpty) els.catalogEmpty.classList.add('hidden');
       renderTabs();
       renderProducts();
+      renderHome();
       handleDeepLinkProduct();
     } catch (e) {
       console.error('loadCatalog error', e);
       state.productsLoaded = true;
       setStatus(els.catalogStatus, t('noProductsFound'));
       show(els.catalogStatus);
+      if (els.catalogEmpty) els.catalogEmpty.classList.add('hidden');
+      renderHome();
       handleDeepLinkProduct();
     }
   }
@@ -3081,6 +3768,24 @@
     }
   }
 
+  function syncAccentPresetUI(hex) {
+    if (!els.accentPresets) return;
+    const norm = normalizeHex(hex) || DEFAULT_ACCENT;
+    els.accentPresets.querySelectorAll('[data-accent-preset]').forEach(btn => {
+      const on = normalizeHex(btn.getAttribute('data-accent-preset')) === norm;
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  function previewAccentInput(hex) {
+    const norm = normalizeHex(hex);
+    if (!norm) return false;
+    applyAccent(norm, false);
+    if (els.settingAccent) els.settingAccent.value = norm;
+    syncAccentPresetUI(norm);
+    return true;
+  }
+
   // ---------- Admin: Settings ----------
   function fillSettingsForm() {
     els.settingDeliveryFee.value = toInt(state.settings.delivery_fee, 0);
@@ -3090,6 +3795,10 @@
     if (els.settingWorkingHours) els.settingWorkingHours.value = state.settings.working_hours || '';
     if (els.settingDeliveryEta) els.settingDeliveryEta.value = state.settings.delivery_eta || '';
     if (els.settingReviewsUrl) els.settingReviewsUrl.value = state.settings.reviews_url || '';
+    const accent = normalizeHex(state.settings.accent_color) || DEFAULT_ACCENT;
+    if (els.settingAccent) els.settingAccent.value = accent;
+    if (els.settingAccentHex) els.settingAccentHex.value = accent;
+    syncAccentPresetUI(accent);
   }
 
   async function saveSettings(e) {
@@ -3097,6 +3806,12 @@
     const reviewsRaw = (els.settingReviewsUrl ? els.settingReviewsUrl.value : '').trim().slice(0, 300);
     if (reviewsRaw && !/^https?:\/\//i.test(reviewsRaw)) {
       toast(t('reviewsUrlInvalid'), true);
+      return;
+    }
+    const accentInput = els.settingAccentHex ? els.settingAccentHex.value.trim() : '';
+    let accent = accentInput ? normalizeHex(accentInput) : normalizeHex(els.settingAccent ? els.settingAccent.value : '');
+    if (!accent) {
+      toast(t('accentInvalid'), true);
       return;
     }
     const payload = {
@@ -3110,16 +3825,23 @@
       working_hours: (els.settingWorkingHours ? els.settingWorkingHours.value : '').trim().slice(0, 120),
       delivery_eta: (els.settingDeliveryEta ? els.settingDeliveryEta.value : '').trim().slice(0, 120),
       reviews_url: reviewsRaw,
+      accent_color: accent,
     };
 
     els.settingsSaveStatus.textContent = state.lang==='en' ? 'Saving...' : '\u0421\u043e\u0445\u0440\u0430\u043d\u044f\u0435\u043c...';
     try {
       await adminRpc('admin_save_settings', { p_value: payload });
       state.settings = { ...state.settings, ...payload };
+      applyAccent(accent, true);
+      if (els.settingAccent) els.settingAccent.value = accent;
+      if (els.settingAccentHex) els.settingAccentHex.value = accent;
+      syncAccentPresetUI(accent);
       els.settingsSaveStatus.textContent = t('settingsSaved');
       toast(t('settingsSaved'));
       renderHeroNote();
       renderStoreInfo();
+      renderHome();
+      renderProfile();
       renderCart();
       if (els.checkoutView && !els.checkoutView.classList.contains('hidden')) renderCheckoutTotals();
     } catch (err) {
@@ -3400,11 +4122,25 @@
   }
 
   // ---------- Admin tabs / render ----------
+  function adminTabTitleKey() {
+    const tab = state.adminTab || 'overview';
+    if (tab === 'orders') return 'adminOrdersTitle';
+    if (tab === 'products') return 'adminProductsTitle';
+    if (tab === 'chat') return 'adminChatTitle';
+    if (tab === 'settings') return 'adminSettingsTitle';
+    return 'adminOverviewTitle';
+  }
+  function syncAdminTabTitle() {
+    if (els.adminSectionTitle) els.adminSectionTitle.textContent = t(adminTabTitleKey());
+  }
   async function renderAdmin() {
     // tabs
     document.querySelectorAll('.admin-tab').forEach(btn => {
-      btn.classList.toggle('active', btn.getAttribute('data-admin-tab') === state.adminTab);
+      const on = btn.getAttribute('data-admin-tab') === state.adminTab;
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-selected', on ? 'true' : 'false');
     });
+    syncAdminTabTitle();
     if (els.adminOverviewTab) els.adminOverviewTab.classList.toggle('hidden', state.adminTab !== 'overview');
     els.adminOrdersTab.classList.toggle('hidden', state.adminTab !== 'orders');
     els.adminProductsTab.classList.toggle('hidden', state.adminTab !== 'products');
@@ -3419,6 +4155,7 @@
     if (state.adminTab === 'products') loadAdminProducts();
     if (state.adminTab === 'chat') { loadAdminChatThreads(); if (state.adminChat.activeThreadId) loadAdminChatMessages(state.adminChat.activeThreadId); startChatPolling(); }
     if (state.adminTab === 'settings') fillSettingsForm();
+    syncBottomNav();
   }
   // ---------- Helpers ----------
   async function copyText(text) {
@@ -3526,10 +4263,29 @@
 
   // ---------- Events ----------
   async function bindEvents() {
+    // Header + bottom navigation
     els.cartBtn.addEventListener('click', () => { tgHaptic('selection'); goCart(); });
-    els.backToCatalogFromCart.addEventListener('click', goCatalog);
-    els.backToCartFromCheckout.addEventListener('click', goCart);
-    els.backToCatalogFromAdmin.addEventListener('click', goCatalog);
+    if (els.brandHomeBtn) els.brandHomeBtn.addEventListener('click', () => { tgHaptic('selection'); goHome(); });
+    if (els.headerSearchBtn) els.headerSearchBtn.addEventListener('click', () => { tgHaptic('selection'); openCatalog({ reset: true, focusSearch: true }); });
+    if (els.tabHome) els.tabHome.addEventListener('click', () => { if (getCurrentView() === 'homeView') { window.scrollTo({ top: 0, behavior: 'smooth' }); return; } tgHaptic('selection'); goHome(); });
+    if (els.tabCatalog) els.tabCatalog.addEventListener('click', () => { tgHaptic('selection'); goCatalogTab(); });
+    if (els.tabCart) els.tabCart.addEventListener('click', () => { tgHaptic('selection'); goCart(); });
+    if (els.tabFavorites) els.tabFavorites.addEventListener('click', () => { tgHaptic('selection'); openFavorites(); });
+    if (els.tabProfile) els.tabProfile.addEventListener('click', () => { tgHaptic('selection'); goProfile(); });
+    els.backToCatalogFromCart.addEventListener('click', returnFromCart);
+    els.backToCartFromCheckout.addEventListener('click', backToCart);
+    els.backToCatalogFromAdmin.addEventListener('click', goBackFromAdmin);
+
+    // Home
+    if (els.homeCatalogBtn) els.homeCatalogBtn.addEventListener('click', () => { tgHaptic('selection'); openCatalog({ reset: true }); });
+    if (els.homeSaleBtn) els.homeSaleBtn.addEventListener('click', () => { tgHaptic('selection'); openCatalog({ reset: true, category: SALE_CATEGORY_KEY }); });
+    if (els.homeAllCategoriesBtn) els.homeAllCategoriesBtn.addEventListener('click', () => { tgHaptic('selection'); openCatalog({ reset: true }); });
+    if (els.homeEditorialChatBtn) els.homeEditorialChatBtn.addEventListener('click', () => { tgHaptic('selection'); openChat(); });
+
+    // Profile
+    if (els.profileFavoritesBtn) els.profileFavoritesBtn.addEventListener('click', () => { tgHaptic('selection'); openFavorites(); });
+    if (els.profileChatBtn) els.profileChatBtn.addEventListener('click', () => { tgHaptic('selection'); openChat(); });
+    if (els.profileShareBtn) els.profileShareBtn.addEventListener('click', () => { tgHaptic('selection'); shareShop(); });
 
     els.productModalBackdrop.addEventListener('click', closeProductModal);
     els.productModalClose.addEventListener('click', closeProductModal);
@@ -3549,12 +4305,12 @@
       inp.addEventListener('change', () => { if (inp.checked) setTheme(inp.value); });
     });
 
-    // Catalog: search + favorites
+    // Catalog: search + sort + stock filter
     if (els.catalogSearch) {
       els.catalogSearch.addEventListener('input', () => {
         state.searchQuery = els.catalogSearch.value || '';
         updateFavoritesUI();
-        renderTabs();
+        renderCatalogHeading();
         renderProducts();
       });
     }
@@ -3563,7 +4319,21 @@
         state.searchQuery = '';
         if (els.catalogSearch) { els.catalogSearch.value = ''; els.catalogSearch.focus(); }
         updateFavoritesUI();
-        renderTabs();
+        renderCatalogHeading();
+        renderProducts();
+      });
+    }
+    if (els.catalogSort) {
+      els.catalogSort.addEventListener('change', () => {
+        state.sortBy = els.catalogSort.value || 'default';
+        tgHaptic('selection');
+        renderProducts();
+      });
+    }
+    if (els.catalogInStock) {
+      els.catalogInStock.addEventListener('change', () => {
+        state.inStockOnly = !!els.catalogInStock.checked;
+        tgHaptic('selection');
         renderProducts();
       });
     }
@@ -3616,7 +4386,7 @@
         toast(t('copyDone'));
       }
     });
-    els.successBackBtn.addEventListener('click', () => { goCatalog(); });
+    els.successBackBtn.addEventListener('click', () => { goCatalogTab(); });
 
     // Admin
     els.adminBtn.addEventListener('click', async () => {
@@ -3669,6 +4439,47 @@
     els.deleteProductBtn.addEventListener('click', deleteProduct);
     els.settingsForm.addEventListener('submit', saveSettings);
 
+    // Accent color (admin → Settings)
+    if (els.settingAccent) {
+      els.settingAccent.addEventListener('input', () => {
+        const hex = normalizeHex(els.settingAccent.value);
+        if (!hex) return;
+        if (els.settingAccentHex) els.settingAccentHex.value = hex;
+        previewAccentInput(hex);
+      });
+    }
+    if (els.settingAccentHex) {
+      els.settingAccentHex.addEventListener('input', () => {
+        const norm = normalizeHex(els.settingAccentHex.value);
+        if (!norm) return;
+        if (els.settingAccent) els.settingAccent.value = norm;
+        previewAccentInput(norm);
+      });
+      els.settingAccentHex.addEventListener('blur', () => {
+        const norm = normalizeHex(els.settingAccentHex.value);
+        if (norm) {
+          els.settingAccentHex.value = norm;
+          previewAccentInput(norm);
+        } else {
+          const cur = normalizeHex(els.settingAccent ? els.settingAccent.value : '') || DEFAULT_ACCENT;
+          els.settingAccentHex.value = cur;
+          previewAccentInput(cur);
+        }
+      });
+    }
+    if (els.accentPresets) {
+      els.accentPresets.querySelectorAll('[data-accent-preset]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const hex = normalizeHex(btn.getAttribute('data-accent-preset'));
+          if (!hex) return;
+          if (els.settingAccent) els.settingAccent.value = hex;
+          if (els.settingAccentHex) els.settingAccentHex.value = hex;
+          previewAccentInput(hex);
+          tgHaptic('selection');
+        });
+      });
+    }
+
     els.productImageFile.addEventListener('change', () => {
       const file = els.productImageFile.files && els.productImageFile.files[0];
       if (!file) return;
@@ -3684,21 +4495,30 @@
     if (els.productOldPrice) els.productOldPrice.addEventListener('input', updateDiscountPreview);
   }
   // ---------- Bootstrap ----------
+  function updateAdminEntry() {
+    if (!els.adminBtn) return;
+    const allowed = !!(isOwnerById() && getInitData());
+    els.adminBtn.classList.toggle('hidden', !allowed);
+  }
   async function init() {
     state.lang = loadLang();
-    state.theme = loadTheme();
+    state.themePref = loadThemePref();
+    applyAccent(DEFAULT_ACCENT, false);
     applyTheme();
     applyI18n();
     initTelegram();
     initAgeGate();
     sb = initSupabase();
+    updateAdminEntry();
 
-    // Show admin button only for owner
-    if (isOwnerById()) {
-      show(els.adminBtn);
-    } else {
-      hide(els.adminBtn);
-    }
+    try {
+      if (window.matchMedia) {
+        const mq = window.matchMedia('(prefers-color-scheme: dark)');
+        const onScheme = () => { if (state.themePref === 'auto') applyTheme(); };
+        if (typeof mq.addEventListener === 'function') mq.addEventListener('change', onScheme);
+        else if (typeof mq.addListener === 'function') mq.addListener(onScheme);
+      }
+    } catch (_) {}
 
     // Default settings from config
     state.settings.delivery_fee = toInt(CFG.DEFAULT_DELIVERY_FEE, state.settings.delivery_fee);
@@ -3708,15 +4528,19 @@
     state.settings.currency = CFG.CURRENCY || '₽';
 
     renderTabs();
+    renderCatalogHeading();
+    renderHome();
     renderHeroNote();
+    renderProfile();
     syncCartBadge();
     await bindEvents();
-    showView('catalogView');
+    showView('homeView');
 
     await loadSettings();
     applyI18n();
     await loadCatalog();
     renderCart(); // keep totals in sync
+    updateAdminEntry();
 
     // chat: quick badge sync + light polling (safe no-op without supabase/initData)
     syncChatBadge();
