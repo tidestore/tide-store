@@ -12,6 +12,7 @@
   const STORAGE_THEME_KEY = 'tide_theme_v1';
   const STORAGE_FAVORITES_KEY = 'tide_favorites_v1';
   const STORAGE_LAST_ORDER_KEY = 'tide_last_order_v1';
+  const STORAGE_STATS_RESET_KEY = 'tide_stats_reset_v1';
   const LOW_STOCK_THRESHOLD = 3;
   const SALE_CATEGORY_KEY = '__sale__';
   const SALE_MIN_DISCOUNT_PCT = 20;
@@ -287,6 +288,20 @@
       dashStatusTitle: 'Статусы заказов',
       dashDeliveryTitle: 'Способ получения',
       dashNoData: 'За выбранный период заказов нет.',
+      dashNoDataAfterReset: 'После очистки статистики заказов за этот период пока нет.',
+      dashResetTitle: 'Статистика',
+      dashResetInfoDefault: 'Учитываются все заказы магазина.',
+      dashResetInfoSince: 'Очищена {date}. Учитываются только заказы после этой даты.',
+      dashResetBtn: 'Очистить статистику за месяц',
+      dashResetUndo: 'Вернуть статистику',
+      dashResetConfirmTitle: 'Очистить статистику за месяц?',
+      dashResetConfirmText: 'Показатели сводки начнут считаться заново с текущего момента. Заказы, чаты и товары сохранятся.',
+      dashResetConfirmTextUndo: 'Показатели сводки начнут считаться заново с текущего момента. Заказы, чаты и товары сохранятся. Очистку можно будет отменить кнопкой «Вернуть статистику».',
+      dashResetConfirmBtn: 'Очистить',
+      dashResetBusy: 'Очищаем...',
+      dashResetDone: 'Статистика очищена',
+      dashResetUndone: 'Статистика восстановлена',
+      dashResetError: 'Не удалось обновить статистику: ',
       // Sharing / deep links
       shareGroupLabel: 'Поделиться',
       shareProduct: 'Поделиться товаром',
@@ -639,6 +654,20 @@
       dashStatusTitle: 'Order statuses',
       dashDeliveryTitle: 'Fulfillment',
       dashNoData: 'No orders in the selected period.',
+      dashNoDataAfterReset: 'No orders in this period since statistics were cleared.',
+      dashResetTitle: 'Statistics',
+      dashResetInfoDefault: 'All shop orders are included.',
+      dashResetInfoSince: 'Cleared on {date}. Only orders placed after that are included.',
+      dashResetBtn: 'Clear monthly stats',
+      dashResetUndo: 'Restore stats',
+      dashResetConfirmTitle: 'Clear monthly statistics?',
+      dashResetConfirmText: 'Overview figures will start over from now. Orders, chats and products will be kept.',
+      dashResetConfirmTextUndo: 'Overview figures will start over from now. Orders, chats and products will be kept. You can undo this with “Restore stats”.',
+      dashResetConfirmBtn: 'Clear',
+      dashResetBusy: 'Clearing...',
+      dashResetDone: 'Statistics cleared',
+      dashResetUndone: 'Statistics restored',
+      dashResetError: 'Could not update statistics: ',
       // Sharing / deep links
       shareGroupLabel: 'Share',
       shareProduct: 'Share product',
@@ -747,6 +776,7 @@
       delivery_eta: '',
       reviews_url: '',
       accent_color: DEFAULT_ACCENT,
+      stats_reset_at: '',
     },
     activeCategory: CATEGORIES[0],
     searchQuery: '',
@@ -771,6 +801,8 @@
     dashboardOrders: [],
     dashboardLoadedAt: '',
     dashboardLoading: false,
+    dashResetConfirm: false,
+    statsResetBusy: false,
     editingProductId: null,
     editingVariants: [],
     orders: [],
@@ -2736,11 +2768,39 @@
   // ---------- Data loading ----------
   state.productsLoaded = false;
 
+  function applyStatsResetFromLocal() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORAGE_STATS_RESET_KEY) || 'null');
+      if (raw && typeof raw === 'object') {
+        const at = normalizeResetTs(raw.at);
+        if (at) state.settings.stats_reset_at = at; else delete state.settings.stats_reset_at;
+        if (raw.hasPrev) state.settings.stats_reset_prev = normalizeResetTs(raw.prev);
+        else delete state.settings.stats_reset_prev;
+      } else {
+        delete state.settings.stats_reset_at;
+        delete state.settings.stats_reset_prev;
+      }
+    } catch (_) {
+      delete state.settings.stats_reset_at;
+      delete state.settings.stats_reset_prev;
+    }
+  }
+  function applyStatsResetFromSettings(value) {
+    const src = (value && typeof value === 'object') ? value : {};
+    const at = normalizeResetTs(src.stats_reset_at);
+    if (at) state.settings.stats_reset_at = at; else delete state.settings.stats_reset_at;
+    if (Object.prototype.hasOwnProperty.call(src, 'stats_reset_prev')) state.settings.stats_reset_prev = normalizeResetTs(src.stats_reset_prev);
+    else delete state.settings.stats_reset_prev;
+  }
   async function loadSettings() {
-    if (!sb) return;
+    if (!sb) {
+      applyStatsResetFromLocal();
+      return;
+    }
     try {
       const { data, error } = await sb.from('settings').select('key,value').eq('key', 'shop').maybeSingle();
       if (error) throw error;
+      applyStatsResetFromSettings((data && data.value) || {});
       if (data && data.value) {
         const v = data.value || {};
         if (v.delivery_fee !== undefined) state.settings.delivery_fee = toInt(v.delivery_fee, state.settings.delivery_fee);
@@ -3825,6 +3885,8 @@
       reviews_url: reviewsRaw,
       accent_color: accent,
     };
+    if (state.settings.stats_reset_at) payload.stats_reset_at = state.settings.stats_reset_at;
+    if (Object.prototype.hasOwnProperty.call(state.settings, 'stats_reset_prev')) payload.stats_reset_prev = state.settings.stats_reset_prev || '';
 
     els.settingsSaveStatus.textContent = state.lang==='en' ? 'Saving...' : '\u0421\u043e\u0445\u0440\u0430\u043d\u044f\u0435\u043c...';
     try {
@@ -3884,6 +3946,105 @@
     if (s === 'canceled' || s === 'done') return s;
     return 'new';
   }
+  function normalizeResetTs(value) {
+    if (!value) return '';
+    const d = parseOrderDate(value);
+    return d ? d.toISOString() : '';
+  }
+  function getStatsResetState() {
+    const hasPrevKey = Object.prototype.hasOwnProperty.call(state.settings, 'stats_reset_prev');
+    const at = normalizeResetTs(state.settings.stats_reset_at);
+    const prev = hasPrevKey ? normalizeResetTs(state.settings.stats_reset_prev) : '';
+    return {
+      at,
+      hasPrev: hasPrevKey && !!(at || prev),
+      prev,
+      busy: !!state.statsResetBusy,
+    };
+  }
+  async function persistStatsResetState(next) {
+    const at = normalizeResetTs(next && next.at);
+    const hasPrev = !!(next && next.hasPrev);
+    const prev = hasPrev ? normalizeResetTs(next.prev) : '';
+    if (sb) {
+      // Merge into the latest stored settings so other keys are never lost.
+      const { data, error } = await sb.from('settings').select('value').eq('key', 'shop').maybeSingle();
+      if (error) throw error;
+      const payload = (data && data.value && typeof data.value === 'object' && !Array.isArray(data.value)) ? { ...data.value } : {};
+      if (at) payload.stats_reset_at = at; else delete payload.stats_reset_at;
+      if (hasPrev) payload.stats_reset_prev = prev; else delete payload.stats_reset_prev;
+      await adminRpc('admin_save_settings', { p_value: payload });
+    } else if (at || hasPrev) {
+      localStorage.setItem(STORAGE_STATS_RESET_KEY, JSON.stringify({ at, hasPrev, prev }));
+    } else {
+      localStorage.removeItem(STORAGE_STATS_RESET_KEY);
+    }
+    if (at) state.settings.stats_reset_at = at; else delete state.settings.stats_reset_at;
+    if (hasPrev) state.settings.stats_reset_prev = prev; else delete state.settings.stats_reset_prev;
+  }
+  function focusDashboardControl(selector) {
+    if (!els.dashboardContent) return;
+    const target = els.dashboardContent.querySelector(selector);
+    if (!target) return;
+    try { target.focus({ preventScroll: true }); } catch (_) { try { target.focus(); } catch (__) {} }
+  }
+  function openStatsResetConfirm() {
+    if (state.statsResetBusy) return;
+    state.dashResetConfirm = true;
+    renderDashboard();
+    focusDashboardControl('[data-dash-reset-cancel]');
+  }
+  function cancelStatsResetConfirm() {
+    if (state.statsResetBusy) return;
+    state.dashResetConfirm = false;
+    renderDashboard();
+    focusDashboardControl('[data-dash-reset-open]');
+  }
+  async function confirmStatsReset() {
+    if (state.statsResetBusy) return;
+    const prev = getStatsResetState();
+    state.statsResetBusy = true;
+    renderDashboard();
+    try {
+      await persistStatsResetState({ at: new Date().toISOString(), hasPrev: true, prev: prev.at });
+      state.dashResetConfirm = false;
+      state.statsResetBusy = false;
+      toast(t('dashResetDone'));
+      tgHaptic('notify', 'success');
+      renderDashboard();
+      focusDashboardControl('[data-dash-reset-undo]');
+    } catch (e) {
+      console.error('stats reset error', e);
+      state.statsResetBusy = false;
+      renderDashboard();
+      focusDashboardControl('[data-dash-reset-confirm]');
+      toast(t('dashResetError') + ((e && e.message) || ''), true);
+      tgHaptic('notify', 'error');
+    }
+  }
+  async function undoStatsReset() {
+    if (state.statsResetBusy) return;
+    const prev = getStatsResetState();
+    if (!prev.hasPrev) return;
+    state.statsResetBusy = true;
+    renderDashboard();
+    try {
+      await persistStatsResetState({ at: prev.prev, hasPrev: false });
+      state.dashResetConfirm = false;
+      state.statsResetBusy = false;
+      toast(t('dashResetUndone'));
+      tgHaptic('notify', 'success');
+      renderDashboard();
+      focusDashboardControl('[data-dash-reset-open]');
+    } catch (e) {
+      console.error('stats undo error', e);
+      state.statsResetBusy = false;
+      renderDashboard();
+      focusDashboardControl('[data-dash-reset-undo]');
+      toast(t('dashResetError') + ((e && e.message) || ''), true);
+      tgHaptic('notify', 'error');
+    }
+  }
 
   function renderDashboard() {
     if (!els.dashboardContent) return;
@@ -3891,6 +4052,13 @@
     const period = normalizeDashboardPeriod(state.dashboardPeriod);
     const locale = state.lang === 'en' ? 'en-US' : 'ru-RU';
     const allOrders = Array.isArray(state.dashboardOrders) ? state.dashboardOrders : [];
+    // Orders placed before the last statistics reset stay intact but are left out of all overview figures.
+    const resetState = getStatsResetState();
+    const resetDate = resetState.at ? parseOrderDate(resetState.at) : null;
+    const countedOrders = resetDate ? allOrders.filter(o => {
+      const d = parseOrderDate(o && o.created_at);
+      return !!d && d >= resetDate;
+    }) : allOrders;
     const now = new Date();
     const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     let start = null;
@@ -3898,7 +4066,7 @@
     else if (period === '7d') start = new Date(todayStart.getFullYear(), todayStart.getMonth(), todayStart.getDate() - 6);
     else if (period === '30d') start = new Date(todayStart.getFullYear(), todayStart.getMonth(), todayStart.getDate() - 29);
 
-    const inPeriod = allOrders.filter(o => {
+    const inPeriod = countedOrders.filter(o => {
       const d = parseOrderDate(o && o.created_at);
       return !!d && (!start || d >= start);
     });
@@ -4014,8 +4182,34 @@
         : '';
     }
 
+    const resetInfo = resetState.at
+      ? t('dashResetInfoSince', { date: formatDate(resetState.at) })
+      : t('dashResetInfoDefault');
+    const resetBarHTML = state.dashResetConfirm ? `
+      <div class="dash-reset-bar dash-reset-bar-confirm" role="alertdialog" aria-label="${esc(t('dashResetConfirmTitle'))}">
+        <div class="dash-reset-info">
+          <strong class="dash-reset-title">${esc(t('dashResetConfirmTitle'))}</strong>
+          <p class="dash-reset-text">${esc(t(resetState.hasPrev ? 'dashResetConfirmTextUndo' : 'dashResetConfirmText'))}</p>
+        </div>
+        <div class="dash-reset-actions">
+          <button type="button" class="btn btn-ghost btn-small" data-dash-reset-cancel${resetState.busy ? ' disabled' : ''}>${esc(t('cancel'))}</button>
+          <button type="button" class="btn btn-danger btn-small" data-dash-reset-confirm${resetState.busy ? ' disabled' : ''}>${esc(t(resetState.busy ? 'dashResetBusy' : 'dashResetConfirmBtn'))}</button>
+        </div>
+      </div>` : `
+      <div class="dash-reset-bar">
+        <div class="dash-reset-info">
+          <strong class="dash-reset-title">${esc(t('dashResetTitle'))}</strong>
+          <p class="dash-reset-text">${esc(resetInfo)}</p>
+        </div>
+        <div class="dash-reset-actions">
+          ${resetState.hasPrev ? `<button type="button" class="btn btn-ghost btn-small" data-dash-reset-undo${resetState.busy ? ' disabled' : ''}>${esc(t('dashResetUndo'))}</button>` : ''}
+          <button type="button" class="btn btn-danger btn-small" data-dash-reset-open${resetState.busy ? ' disabled' : ''}>${esc(t('dashResetBtn'))}</button>
+        </div>
+      </div>`;
+
     els.dashboardContent.innerHTML = `
-      ${inPeriod.length === 0 ? `<div class="dash-empty-banner">${esc(t('dashNoData'))}</div>` : ''}
+      ${resetBarHTML}
+      ${inPeriod.length === 0 ? `<div class="dash-empty-banner">${esc(t(resetDate ? 'dashNoDataAfterReset' : 'dashNoData'))}</div>` : ''}
       <div class="dash-cards">
         <div class="dash-card dash-card-accent">
           <span class="dash-card-label">${esc(t('dashRevenue'))}</span>
@@ -4139,6 +4333,7 @@
       btn.setAttribute('aria-selected', on ? 'true' : 'false');
     });
     syncAdminTabTitle();
+    if (state.adminTab !== 'overview') state.dashResetConfirm = false;
     if (els.adminOverviewTab) els.adminOverviewTab.classList.toggle('hidden', state.adminTab !== 'overview');
     els.adminOrdersTab.classList.toggle('hidden', state.adminTab !== 'orders');
     els.adminProductsTab.classList.toggle('hidden', state.adminTab !== 'products');
@@ -4422,6 +4617,7 @@
     document.querySelectorAll('[data-dash-period]').forEach(btn => {
       btn.addEventListener('click', () => {
         state.dashboardPeriod = btn.getAttribute('data-dash-period') || '7d';
+        if (!state.statsResetBusy) state.dashResetConfirm = false;
         tgHaptic('selection');
         syncDashboardPeriodButtons();
         if (!state.dashboardLoadedAt && !state.dashboardLoading) loadDashboard();
@@ -4429,6 +4625,25 @@
       });
     });
     if (els.refreshDashboardBtn) els.refreshDashboardBtn.addEventListener('click', () => loadDashboard());
+    if (els.dashboardContent) {
+      els.dashboardContent.addEventListener('click', (e) => {
+        const btn = e.target && e.target.closest ? e.target.closest('button') : null;
+        if (!btn || !els.dashboardContent.contains(btn)) return;
+        if (btn.hasAttribute('data-dash-reset-open')) {
+          tgHaptic('selection');
+          openStatsResetConfirm();
+        } else if (btn.hasAttribute('data-dash-reset-cancel')) {
+          tgHaptic('selection');
+          cancelStatsResetConfirm();
+        } else if (btn.hasAttribute('data-dash-reset-confirm')) {
+          tgHaptic('impact', 'medium');
+          confirmStatsReset();
+        } else if (btn.hasAttribute('data-dash-reset-undo')) {
+          tgHaptic('selection');
+          undoStatsReset();
+        }
+      });
+    }
     els.refreshOrdersBtn.addEventListener('click', loadOrders);
     els.refreshProductsBtn.addEventListener('click', loadAdminProducts);
     els.addProductBtn.addEventListener('click', () => openProductEditor(null));
